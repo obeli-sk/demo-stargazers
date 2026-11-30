@@ -148,7 +148,6 @@ Each component directory describes its prerequisites: [Turso](./src/activity/db/
 
 ### Running
 ```sh
-obelisk generate app-name   # once, Obelisk refuses the placeholder name
 just migrate
 just serve
 ```

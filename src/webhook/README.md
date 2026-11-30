@@ -16,7 +16,7 @@ export GITHUB_WEBHOOK_SECRET="..."
 The secret is exposed only to the webhook component whose digest is listed in `exposed_to` in
 [app.toml](../../app.toml). After changing `webhook.js`, update the grant:
 ```sh
-obelisk server verify --skip-db --fix-app-secret-exposure --app-config app.toml --deployment deployment.toml
+obelisk server verify --dev --skip-db --fix-app-secret-exposure --app-config app.toml --deployment deployment.toml
 ```
 
 The verification can be turned off for testing purposes in [deployment.toml](../../deployment.toml):

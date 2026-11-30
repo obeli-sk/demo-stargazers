@@ -9,7 +9,7 @@
       };
     };
     obelisk = {
-      url = "github:obeli-sk/obelisk/v0.43.0-rc.19";
+      url = "github:obeli-sk/obelisk/v0.43.0-rc.21";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         flake-utils.follows = "flake-utils";
