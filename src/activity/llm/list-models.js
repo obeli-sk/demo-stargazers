@@ -1,5 +1,6 @@
 // JavaScript implementation of stargazers:llm/llm.list-models
-// Returns the IDs of models offered by the OpenAI-compatible endpoint, in its order.
+// Returns the models offered by the OpenAI-compatible endpoint, in its order, with the APIs
+// the Obelisk Cloud LLM integration advertises for each (`obelisk_apis`, empty elsewhere).
 import { authHeaders, baseUrlFromEnv } from './respond.js';
 
 export default async function listModels() {
@@ -15,5 +16,10 @@ export default async function listModels() {
     }
     const { data } = await response.json();
     if (!Array.isArray(data)) throw 'Model list has no `data` array';
-    return data.map((model) => model.id);
+    return data
+        .filter((model) => typeof model?.id === 'string')
+        .map((model) => ({
+            id: model.id,
+            apis: Array.isArray(model.obelisk_apis) ? model.obelisk_apis.filter((api) => typeof api === 'string') : [],
+        }));
 }

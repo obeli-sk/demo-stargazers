@@ -1,6 +1,8 @@
 use crate::generated::exports::stargazers::workflow::workflow::Guest;
 use generated::export;
-use generated::obelisk::{types::execution::AwaitNextExtensionError, workflow::workflow_support};
+use generated::obelisk::{
+    log::log, types::execution::AwaitNextExtensionError, workflow::workflow_support,
+};
 use generated::stargazers::{
     db,
     db_obelisk_ext::llm::{get_settings_json_await_next, get_settings_json_submit},
@@ -114,18 +116,38 @@ impl Guest for Component {
     }
 }
 
-/// Fills in the first model offered by the LLM endpoint when the settings do not name one.
+/// `respond` speaks only the chat completions API.
+const API: &str = "openai_chat";
+
+/// Fills in a model when the settings do not name one: the first advertising chat completions,
+/// else the first offered by the LLM endpoint.
 fn with_model(settings_json: String) -> Result<String, String> {
     let mut settings: serde_json::Map<String, serde_json::Value> =
         serde_json::from_str(&settings_json)
             .map_err(|err| format!("LLM settings must be a JSON object - {err}"))?;
-    if settings.get("model").is_some_and(|model| !model.is_null()) {
+    if let Some(model) = settings.get("model").filter(|model| !model.is_null()) {
+        let model = model
+            .as_str()
+            .map_or_else(|| model.to_string(), str::to_string);
+        log::info(&format!("Using model {model} from the LLM settings"));
         return Ok(settings_json);
     }
-    let model = llm::list_models()?
-        .into_iter()
-        .next()
-        .ok_or("the LLM endpoint offers no models")?;
+    let models = llm::list_models()?;
+    let compatible = models
+        .iter()
+        .find(|model| model.apis.iter().any(|api| api == API));
+    let model = compatible
+        .or(models.first())
+        .ok_or("the LLM endpoint offers no models")?
+        .id
+        .clone();
+    log::info(&if compatible.is_some() {
+        format!("LLM settings name no model, using {model}, the first one advertising {API}")
+    } else {
+        format!(
+            "LLM settings name no model and none advertises {API}, using the first one, {model}"
+        )
+    });
     settings.insert("model".to_string(), model.into());
     Ok(serde_json::Value::Object(settings).to_string())
 }

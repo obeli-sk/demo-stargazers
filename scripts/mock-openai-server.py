@@ -27,13 +27,15 @@ def read_body(handler):
     return bytes(body)
 
 
-MODELS = ["mock-model", "mock-model-2"]
+# The first model does not advertise chat completions, so the workflow must pick the second.
+MODELS = [{"id": "mock-model", "object": "model", "obelisk_apis": ["anthropic_messages"]},
+          {"id": "mock-model-2", "object": "model", "obelisk_apis": ["anthropic_messages", "openai_chat"]}]
 
 
 class MockOpenAIHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/v1/models":
-            body = json.dumps({"object": "list", "data": [{"id": m, "object": "model"} for m in MODELS]}).encode()
+            body = json.dumps({"object": "list", "data": MODELS}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))

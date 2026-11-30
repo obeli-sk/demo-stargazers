@@ -1,5 +1,5 @@
 use generated::export;
-use generated::exports::stargazers::llm::llm::Guest;
+use generated::exports::stargazers::llm::llm::{self, Guest};
 use serde::{Deserialize, Serialize};
 use std::env;
 use wstd::{
@@ -71,6 +71,8 @@ struct ModelList {
 #[derive(Deserialize)]
 struct Model {
     id: String,
+    #[serde(default)]
+    obelisk_apis: Vec<String>,
 }
 
 fn base_url() -> String {
@@ -85,7 +87,7 @@ fn request_builder() -> wstd::http::request::Builder {
     }
 }
 
-async fn list_models() -> Result<Vec<String>, String> {
+async fn list_models() -> Result<Vec<llm::Model>, String> {
     let req = request_builder()
         .method(Method::GET)
         .uri(format!("{}/v1/models", base_url()))
@@ -103,7 +105,14 @@ async fn list_models() -> Result<Vec<String>, String> {
         .json()
         .await
         .map_err(|err| format!("{err:?}"))?;
-    Ok(models.data.into_iter().map(|model| model.id).collect())
+    Ok(models
+        .data
+        .into_iter()
+        .map(|model| llm::Model {
+            id: model.id,
+            apis: model.obelisk_apis,
+        })
+        .collect())
 }
 
 async fn respond(user_prompt: String, settings: String) -> Result<String, String> {
@@ -159,7 +168,7 @@ impl Guest for Component {
         block_on(respond(user_prompt, settings))
     }
 
-    fn list_models() -> Result<Vec<String>, String> {
+    fn list_models() -> Result<Vec<llm::Model>, String> {
         block_on(list_models())
     }
 }

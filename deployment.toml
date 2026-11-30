@@ -21,7 +21,7 @@ name = "llm_list_models"
 location = "src/activity/llm/list-models.js"
 ffqn = "stargazers:llm/llm.list-models"
 params = []
-return_type = "result<list<string>, string>"
+return_type = "result<list<record { id: string, apis: list<string> }>, string>"
 exec.lock_expiry.seconds = 5
 env_vars = [{key="LLM_BASE_URL", value="${LLM_BASE_URL:-https://api.openai.com}"}]
 [[activity_js.allowed_host]]

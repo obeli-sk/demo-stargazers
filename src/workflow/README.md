@@ -8,7 +8,8 @@ the signatures are declared in [deployment.toml](../../deployment.toml):
 * `backfill`, `backfill-parallel`: walk all stargazers of a repository and run `star-added` for each.
 
 When the LLM settings name no model, [llm-settings.js](./llm-settings.js) calls `list-models` and uses the
-first one, so the choice is visible in the workflow's execution log.
+first model whose `apis` include `openai_chat`, falling back to the first model. The chosen model is
+logged, so it is visible in the workflow's execution log.
 
 ## Running the workflows
 ```sh

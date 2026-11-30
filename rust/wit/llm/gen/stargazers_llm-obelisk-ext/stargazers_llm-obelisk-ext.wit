@@ -2,6 +2,7 @@
 package stargazers:llm-obelisk-ext;
 
 interface llm {
+  use stargazers:llm/llm.{model};
   use obelisk:types/execution@6.1.0.{execution-id};
   use obelisk:types/join-set@6.1.0.{join-set};
   use obelisk:types/execution@6.1.0.{await-next-extension-error, get-extension-error, child-execution-request-error};
@@ -14,8 +15,8 @@ interface llm {
 
   list-models-submit: func(join-set: borrow<join-set>) -> result<execution-id, child-execution-request-error>;
 
-  list-models-await-next: func(join-set: borrow<join-set>) -> result<result<list<string>, string>, await-next-extension-error>;
+  list-models-await-next: func(join-set: borrow<join-set>) -> result<result<list<model>, string>, await-next-extension-error>;
 
-  list-models-get: func(execution-id: execution-id) -> result<result<list<string>, string>, get-extension-error>;
+  list-models-get: func(execution-id: execution-id) -> result<result<list<model>, string>, get-extension-error>;
 }
 

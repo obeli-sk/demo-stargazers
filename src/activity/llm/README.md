@@ -5,8 +5,10 @@ in [deployment.toml](../../../deployment.toml). Other APIs, such as OpenAI's Res
 Messages API, are not supported.
 
 * `respond` sends a request to `<LLM_BASE_URL>/v1/chat/completions` and responds with the first generated message.
-* `list-models` returns the model IDs from `<LLM_BASE_URL>/v1/models`. The workflow uses the first one
-  when the settings name no model.
+* `list-models` returns the models from `<LLM_BASE_URL>/v1/models` as `{id, apis}`. `apis` lists the APIs
+  the Obelisk Cloud LLM integration advertises in `obelisk_apis`, preferred first, and is empty for other
+  endpoints. When the settings name no model, the workflow uses the first one advertising `openai_chat`,
+  else the first one.
 
 ## Prerequisites
 In the cloud `LLM_BASE_URL` points to the LLM integration, which authenticates the requests,

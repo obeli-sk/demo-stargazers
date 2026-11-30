@@ -11,7 +11,7 @@
 #   GITHUB_TOKEN_STARGAZERS, TEST_GITHUB_LOGIN
 # The database is a fresh local libSQL server (sqld), the server behind Turso.
 # The LLM is the only paid dependency, so it is always mocked. The migrated default
-# settings name no model, so the workflow picks the mock's first one.
+# settings name no model, so the workflow picks the mock's first one advertising chat completions.
 
 set -exo pipefail
 cd "$(dirname "$0")/.."

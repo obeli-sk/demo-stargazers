@@ -1,11 +1,19 @@
 package stargazers:llm;
 
 interface llm {
+    /// A model offered by the endpoint.
+    record model {
+        id: string,
+        /// APIs the Obelisk Cloud LLM integration advertises in `obelisk_apis`, preferred first;
+        /// empty for other endpoints.
+        apis: list<string>,
+    }
+
     /// Send the user prompt to the chat completions endpoint and return the first response.
     /// `settings-json` holds the model, prepended messages and `max_tokens`.
     respond: func(user-prompt: string, settings-json: string) -> result<string, string>;
-    /// Return the IDs of models offered by the endpoint, in its order.
-    list-models: func() -> result<list<string>, string>;
+    /// Return the models offered by the endpoint, in its order.
+    list-models: func() -> result<list<model>, string>;
 }
 
 world exports {
