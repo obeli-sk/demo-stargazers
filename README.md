@@ -139,9 +139,10 @@ keys that the cloud integrations otherwise provide:
 export GITHUB_TOKEN_STARGAZERS="..."  # see the GitHub activity README
 export LLM_API_KEY="..."              # OpenAI API key
 ```
-Optionally set `LLM_BASE_URL` (default `https://api.openai.com`) to use another endpoint implementing
-the Chat Completions API, and `GITHUB_API_BASE_URL` (default `https://api.github.com`). Both base URLs may include
-a path; the outbound HTTP rules allow only `<base>/v1/chat/completions`, `<base>/v1/models` and `<base>/graphql`.
+Optionally set `LLM_BASE_URL` (default `https://api.openai.com/v1`, including the version path as OpenAI SDKs
+expect) to use another endpoint implementing the Chat Completions API, and `GITHUB_API_BASE_URL` (default
+`https://api.github.com`). Both base URLs may include a path; the outbound HTTP rules allow only
+`<base>/chat/completions`, `<base>/models` and `<base>/graphql`.
 
 Each component directory describes its prerequisites: [Turso](./src/activity/db/README.md),
 [GitHub](./src/activity/github/README.md), [LLM](./src/activity/llm/README.md), [webhook](./src/webhook/README.md).

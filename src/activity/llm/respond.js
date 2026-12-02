@@ -19,7 +19,7 @@ export default async function respond(userPrompt, settingsString) {
 
     let response;
     try {
-        response = await fetch(`${baseUrl}/v1/chat/completions`, {
+        response = await fetch(`${baseUrl}/chat/completions`, {
             method: 'POST',
             headers,
             body: JSON.stringify({

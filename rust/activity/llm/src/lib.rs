@@ -9,7 +9,7 @@ use wstd::{
 
 const ENV_LLM_API_KEY: &str = "LLM_API_KEY";
 const ENV_LLM_BASE_URL: &str = "LLM_BASE_URL";
-const DEFAULT_LLM_BASE_URL: &str = "https://api.openai.com";
+const DEFAULT_LLM_BASE_URL: &str = "https://api.openai.com/v1";
 
 mod generated {
     #![allow(clippy::empty_line_after_outer_attr)]
@@ -90,7 +90,7 @@ fn request_builder() -> wstd::http::request::Builder {
 async fn list_models() -> Result<Vec<llm::Model>, String> {
     let req = request_builder()
         .method(Method::GET)
-        .uri(format!("{}/v1/models", base_url()))
+        .uri(format!("{}/models", base_url()))
         .body(Body::empty())
         .map_err(|err| format!("cannot create the request - {err:?}"))?;
     let resp = Client::new()
@@ -136,7 +136,7 @@ async fn respond(user_prompt: String, settings: String) -> Result<String, String
     let req = request_builder()
         .header("Content-Type", "application/json")
         .method(Method::POST)
-        .uri(format!("{base_url}/v1/chat/completions"))
+        .uri(format!("{base_url}/chat/completions"))
         .body(
             Body::from_json(&request_body)
                 .map_err(|err| format!("cannot serialize the request - {err:?}"))?,

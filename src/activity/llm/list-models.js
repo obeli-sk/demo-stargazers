@@ -6,7 +6,7 @@ import { authHeaders, baseUrlFromEnv } from './respond.js';
 export default async function listModels() {
     let response;
     try {
-        response = await fetch(`${baseUrlFromEnv()}/v1/models`, { headers: authHeaders() });
+        response = await fetch(`${baseUrlFromEnv()}/models`, { headers: authHeaders() });
     } catch (e) {
         throw `Network error: ${e.message}`;
     }
