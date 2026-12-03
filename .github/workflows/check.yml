@@ -98,7 +98,7 @@ jobs:
 
       - name: Build
         run: nix develop .. --command just build
-        
+
       - name: Unit tests
         run: nix develop .. --command just test-unit
 
