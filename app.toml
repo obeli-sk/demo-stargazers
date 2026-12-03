@@ -2,7 +2,7 @@ app_name = "demo_stargazers"
 public_http_servers = ["external"]
 
 # In the cloud, LLM and GitHub requests go through the account's integration proxies, which
-# authenticate them; locally they go to api.openai.com and api.github.com with the optional secrets.
+# authenticate them; locally they go to LLM_BASE_URL and api.github.com with the optional secrets.
 [cloud.integrations]
 llm = { type = "llm", env = "LLM_BASE_URL" }
 github = { type = "github", env = "GITHUB_API_BASE_URL" }
@@ -21,18 +21,18 @@ webhook = "sha256:9ea0b56bdc52aeddfdb2f2d161ec9c87d55770692accb3e8a98506bd003a52
 GITHUB_API_BASE_URL = { optional = true }
 GITHUB_WEBHOOK_INSECURE = { optional = true }
 LLM_API = { optional = true }
-LLM_BASE_URL = { optional = true }
+LLM_BASE_URL = {}
 TURSO_LOCATION = {}
 
 [[outbound_http.allowed_host]]
-url_prefix = "${LLM_BASE_URL:-https://api.openai.com/v1}"
+url_prefix = "${LLM_BASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/(chat/completions|responses|messages)$"
 secrets = [{ name = "LLM_API_KEY", optional = true }]
 replace_in = ["headers"]
 
 [[outbound_http.allowed_host]]
-url_prefix = "${LLM_BASE_URL:-https://api.openai.com/v1}"
+url_prefix = "${LLM_BASE_URL}"
 methods = ["GET"]
 url_regex_suffix = "/models$"
 secrets = [{ name = "LLM_API_KEY", optional = true }]

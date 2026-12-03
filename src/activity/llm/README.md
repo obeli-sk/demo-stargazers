@@ -18,11 +18,11 @@ Activities calling an LLM endpoint, with signatures declared in [deployment.toml
 In the cloud `LLM_BASE_URL` points to the LLM integration, which authenticates the requests,
 no key is needed.
 
-Locally the endpoint defaults to `https://api.openai.com/v1`; another endpoint must include its version path too. Create an [OpenAI API key](https://platform.openai.com/api-keys)
-with the write permission for `/v1/chat/completions`:
+Locally set the endpoint, including its version path. For OpenAI, create an
+[OpenAI API key](https://platform.openai.com/api-keys) with the write permission for `/v1/chat/completions`:
 ```sh
+export LLM_BASE_URL="https://api.openai.com/v1"
 export LLM_API_KEY="..."
-# export LLM_BASE_URL="..." # another endpoint, including its version path
 # export LLM_API="..."      # the endpoint's API, when it does not advertise `obelisk_apis`
 ```
 For example, to use Anthropic directly:
@@ -50,7 +50,7 @@ obelisk execution submit --follow stargazers:llm/llm.respond \
 
 ### Ad-hoc query using curl
 ```sh
-curl -X POST "${LLM_BASE_URL:-https://api.openai.com/v1}/chat/completions" \
+curl -X POST "$LLM_BASE_URL/chat/completions" \
 -H "Authorization: Bearer ${LLM_API_KEY}" \
 -H "Content-Type: application/json" \
 -d '{

@@ -10,7 +10,6 @@ use wstd::{
 const ENV_LLM_API_KEY: &str = "LLM_API_KEY";
 const ENV_LLM_BASE_URL: &str = "LLM_BASE_URL";
 const ENV_LLM_API: &str = "LLM_API";
-const DEFAULT_LLM_BASE_URL: &str = "https://api.openai.com/v1";
 
 mod generated {
     #![allow(clippy::empty_line_after_outer_attr)]
@@ -120,8 +119,12 @@ struct Model {
     obelisk_apis: Vec<String>,
 }
 
-fn base_url() -> String {
-    env::var(ENV_LLM_BASE_URL).unwrap_or_else(|_| DEFAULT_LLM_BASE_URL.to_string())
+fn base_url() -> Result<String, String> {
+    env::var(ENV_LLM_BASE_URL)
+        .ok()
+        .filter(|url| !url.is_empty())
+        .map(|url| url.trim_end_matches('/').to_string())
+        .ok_or_else(|| format!("{ENV_LLM_BASE_URL} is not defined"))
 }
 
 fn request_builder() -> wstd::http::request::Builder {
@@ -153,7 +156,7 @@ async fn list_models() -> Result<Vec<llm::Model>, String> {
     }
     let req = req
         .method(Method::GET)
-        .uri(format!("{}/models", base_url()))
+        .uri(format!("{}/models", base_url()?))
         .body(Body::empty())
         .map_err(|err| format!("cannot create the request - {err:?}"))?;
     let resp = Client::new()
@@ -195,7 +198,7 @@ async fn post(
     let mut builder = request_builder()
         .header("Content-Type", "application/json")
         .method(Method::POST)
-        .uri(format!("{}{path}", base_url()));
+        .uri(format!("{}{path}", base_url()?));
     for (name, value) in headers {
         builder = builder.header(*name, value);
     }
