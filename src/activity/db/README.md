@@ -26,10 +26,10 @@ Rust deployment's migration cron. Applied migrations must never be edited, as th
 
 ## LLM settings
 `get-settings-json` reads the settings passed to the [LLM activity](../llm/): messages prepended to
-the user prompt, `max_tokens` and an optional `model`. The `V3__default_llm_settings` migration stores
-a basic prompt without a model, so the workflow picks the first model the LLM endpoint offers.
-To change the prompt or pin a model offered by the endpoint (`<LLM_BASE_URL>/models`,
-e.g. `openai/gpt-4o-mini` in the cloud or `gpt-4o-mini` with OpenAI):
+the user prompt, `max_tokens` and an optional `model` and `api`. The `V3__default_llm_settings` migration
+stores a basic prompt without a model, so the workflow picks a model and its API from the LLM endpoint.
+To change the prompt, pin a model offered by the endpoint (`<LLM_BASE_URL>/models`,
+e.g. `openai/gpt-4o-mini` in the cloud or `gpt-4o-mini` with OpenAI) or its `api`:
 ```sh
 turso db shell stargazers "UPDATE llm SET settings = json_set(settings, '$.model', 'openai/gpt-4o-mini') WHERE id = 1"
 ```

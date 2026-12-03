@@ -10,7 +10,7 @@ verify:
 	obelisk server verify --dev --skip-db --allow-unavailable-runtime-config --app-config ./app.toml --deployment ./deployment.toml
 
 test-unit:
-	node --test src/activity/db/migrate/test/*.test.mjs
+	node --test src/activity/db/migrate/test/*.test.mjs src/activity/llm/test/*.test.mjs
 
 test-e2e:
 	./scripts/test-e2e.sh ./deployment.toml

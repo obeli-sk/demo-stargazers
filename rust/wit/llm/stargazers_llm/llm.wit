@@ -9,8 +9,9 @@ interface llm {
         apis: list<string>,
     }
 
-    /// Send the user prompt to the chat completions endpoint and return the first response.
-    /// `settings-json` holds the model, prepended messages and `max_tokens`.
+    /// Send the user prompt to the LLM and return the generated text.
+    /// `settings-json` holds the model, the `api` (`openai_chat` by default, `openai_responses`
+    /// or `anthropic_messages`), prepended messages and `max_tokens`.
     respond: func(user-prompt: string, settings-json: string) -> result<string, string>;
     /// Return the models offered by the endpoint, in its order.
     list-models: func() -> result<list<model>, string>;
