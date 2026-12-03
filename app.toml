@@ -24,16 +24,16 @@ LLM_BASE_URL = { optional = true }
 TURSO_LOCATION = {}
 
 [[outbound_http.allowed_host]]
-url_prefix = "${LLM_BASE_URL:-https://api.openai.com}"
+url_prefix = "${LLM_BASE_URL:-https://api.openai.com/v1}"
 methods = ["POST"]
-url_regex_suffix = "/v1/chat/completions$"
+url_regex_suffix = "/chat/completions$"
 secrets = [{ name = "LLM_API_KEY", optional = true }]
 replace_in = ["headers"]
 
 [[outbound_http.allowed_host]]
-url_prefix = "${LLM_BASE_URL:-https://api.openai.com}"
+url_prefix = "${LLM_BASE_URL:-https://api.openai.com/v1}"
 methods = ["GET"]
-url_regex_suffix = "/v1/models$"
+url_regex_suffix = "/models$"
 secrets = [{ name = "LLM_API_KEY", optional = true }]
 replace_in = ["headers"]
 
