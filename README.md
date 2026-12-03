@@ -140,7 +140,8 @@ export GITHUB_TOKEN_STARGAZERS="..."  # see the GitHub activity README
 export LLM_API_KEY="..."              # OpenAI API key
 ```
 Optionally set `LLM_BASE_URL` (default `https://api.openai.com/v1`, including the version path as OpenAI SDKs
-expect) to use another endpoint, and `GITHUB_API_BASE_URL` (default
+expect) to use another endpoint, `LLM_API` (`openai_chat`, `openai_responses` or `anthropic_messages`) when
+that endpoint does not advertise its APIs as the Obelisk LLM integration does, and `GITHUB_API_BASE_URL` (default
 `https://api.github.com`). Both base URLs may include a path; the outbound HTTP rules allow only
 `<base>/chat/completions`, `<base>/responses`, `<base>/messages`, `<base>/models` and `<base>/graphql`.
 

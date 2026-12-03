@@ -1,6 +1,6 @@
 // JavaScript implementation of stargazers:llm/llm.respond
 // Speaks the API named by `settings.api`: `openai_chat` (default), `openai_responses` or `anthropic_messages`.
-const APIS = ['openai_chat', 'openai_responses', 'anthropic_messages'];
+export const APIS = ['openai_chat', 'openai_responses', 'anthropic_messages'];
 const DEFAULT_MAX_TOKENS = 1024;
 
 export default async function respond(userPrompt, settingsString) {
@@ -89,16 +89,19 @@ async function anthropicMessages(settings, messages) {
     };
     const system = systemText(messages);
     if (system) body.system = system;
-    // Anthropic's own API authenticates with x-api-key, gateways with the bearer token.
-    const apiKey = process.env['LLM_API_KEY'];
-    const headers = { 'anthropic-version': '2023-06-01', ...(apiKey ? { 'x-api-key': apiKey } : {}) };
-    const data = JSON.parse(await post('/messages', headers, body));
+    const data = JSON.parse(await post('/messages', anthropicHeaders(), body));
     const text = (data.content || [])
         .filter((block) => block.type === 'text')
         .map((block) => block.text)
         .join('');
     if (text) return text;
     throw 'No text content in the LLM response.';
+}
+
+// Anthropic's own API authenticates with x-api-key, gateways with the bearer token.
+export function anthropicHeaders() {
+    const apiKey = process.env['LLM_API_KEY'];
+    return { 'anthropic-version': '2023-06-01', ...(apiKey ? { 'x-api-key': apiKey } : {}) };
 }
 
 function systemText(messages) {

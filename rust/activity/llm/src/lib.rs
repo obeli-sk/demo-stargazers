@@ -9,6 +9,7 @@ use wstd::{
 
 const ENV_LLM_API_KEY: &str = "LLM_API_KEY";
 const ENV_LLM_BASE_URL: &str = "LLM_BASE_URL";
+const ENV_LLM_API: &str = "LLM_API";
 const DEFAULT_LLM_BASE_URL: &str = "https://api.openai.com/v1";
 
 mod generated {
@@ -131,8 +132,26 @@ fn request_builder() -> wstd::http::request::Builder {
     }
 }
 
+/// A non-empty LLM_API replaces the advertised APIs of every model.
+fn configured_api() -> Result<Option<String>, String> {
+    let Some(api) = env::var(ENV_LLM_API).ok().filter(|api| !api.is_empty()) else {
+        return Ok(None);
+    };
+    serde_json::from_value::<Api>(serde_json::Value::String(api.clone())).map_err(|_| {
+        format!("{ENV_LLM_API} must be one of openai_chat, openai_responses, anthropic_messages, got '{api}'")
+    })?;
+    Ok(Some(api))
+}
+
 async fn list_models() -> Result<Vec<llm::Model>, String> {
-    let req = request_builder()
+    let api = configured_api()?;
+    let mut req = request_builder();
+    if api.as_deref() == Some("anthropic_messages") {
+        for (name, value) in anthropic_headers() {
+            req = req.header(name, value);
+        }
+    }
+    let req = req
         .method(Method::GET)
         .uri(format!("{}/models", base_url()))
         .body(Body::empty())
@@ -154,14 +173,23 @@ async fn list_models() -> Result<Vec<llm::Model>, String> {
         .into_iter()
         .map(|model| llm::Model {
             id: model.id,
-            apis: model.obelisk_apis,
+            apis: api.clone().map_or(model.obelisk_apis, |api| vec![api]),
         })
         .collect())
 }
 
+/// Anthropic's own API authenticates with x-api-key, gateways with the bearer token.
+fn anthropic_headers() -> Vec<(&'static str, String)> {
+    let mut headers = vec![("anthropic-version", "2023-06-01".to_string())];
+    if let Ok(api_key) = env::var(ENV_LLM_API_KEY) {
+        headers.push(("x-api-key", api_key));
+    }
+    headers
+}
+
 async fn post(
     path: &str,
-    headers: &[(&str, &str)],
+    headers: &[(&str, String)],
     body: serde_json::Value,
 ) -> Result<String, String> {
     let mut builder = request_builder()
@@ -169,7 +197,7 @@ async fn post(
         .method(Method::POST)
         .uri(format!("{}{path}", base_url()));
     for (name, value) in headers {
-        builder = builder.header(*name, *value);
+        builder = builder.header(*name, value);
     }
     let req = builder
         .body(
@@ -247,7 +275,12 @@ async fn responses(settings: &Settings, messages: &[Message]) -> Result<String, 
     if !instructions.is_empty() {
         body["instructions"] = instructions.into();
     }
-    let text = post("/responses", &[("Accept", "text/event-stream")], body).await?;
+    let text = post(
+        "/responses",
+        &[("Accept", "text/event-stream".to_string())],
+        body,
+    )
+    .await?;
     let output = parse_responses_stream(&text)?;
     joined_text(
         output
@@ -301,13 +334,7 @@ async fn anthropic_messages(settings: &Settings, messages: &[Message]) -> Result
     if !system.is_empty() {
         body["system"] = system.into();
     }
-    // Anthropic's own API authenticates with x-api-key, gateways with the bearer token.
-    let api_key = env::var(ENV_LLM_API_KEY).ok();
-    let mut headers = vec![("anthropic-version", "2023-06-01")];
-    if let Some(api_key) = &api_key {
-        headers.push(("x-api-key", api_key));
-    }
-    let text = post("/messages", &headers, body).await?;
+    let text = post("/messages", &anthropic_headers(), body).await?;
     let response: AnthropicResponse = parse_json(&text)?;
     joined_text(response.content.iter(), "text")
         .ok_or_else(|| "No text content in the LLM response".to_string())

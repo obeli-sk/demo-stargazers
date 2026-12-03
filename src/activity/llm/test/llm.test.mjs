@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { after, before, test } from 'node:test';
+import listModels from '../list-models.js';
 import respond from '../respond.js';
 
 let mock;
@@ -45,4 +46,16 @@ test('anthropic messages, system messages as system, key as x-api-key', async ()
 
 test('unknown api', async () => {
     await assert.rejects(respond('hello', settings('future_api')), /Unsupported api 'future_api'/);
+});
+
+test('LLM_API replaces the advertised APIs', async () => {
+    process.env.LLM_API = 'anthropic_messages';
+    try {
+        assert.deepEqual((await listModels()).map((m) => m.apis), [['anthropic_messages'], ['anthropic_messages']]);
+        process.env.LLM_API = 'future_api';
+        await assert.rejects(listModels(), /LLM_API must be one of/);
+    } finally {
+        delete process.env.LLM_API;
+    }
+    assert.deepEqual((await listModels())[0].apis, ['future_api', 'openai_responses', 'openai_chat']);
 });

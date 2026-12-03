@@ -7,7 +7,8 @@ export GITHUB_WEBHOOK_SECRET="..."
 # In the cloud, the integrations authenticate GitHub and LLM requests instead.
 export GITHUB_TOKEN_STARGAZERS="..."
 export LLM_API_KEY="..."
-# export LLM_BASE_URL="https://api.openai.com/v1" # any endpoint with the Chat Completions API
+# export LLM_BASE_URL="https://api.openai.com/v1" # any endpoint with a supported API
+# export LLM_API="anthropic_messages" # openai_chat (default), openai_responses or anthropic_messages
 
 # `just test-e2e` uses the real GitHub, local sqld and a mocked LLM.
 export TEST_GITHUB_LOGIN="..."

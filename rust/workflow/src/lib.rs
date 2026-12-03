@@ -120,22 +120,12 @@ impl Guest for Component {
 const APIS: [&str; 3] = ["openai_chat", "openai_responses", "anthropic_messages"];
 const DEFAULT_API: &str = "openai_chat";
 
-/// Sets `model` to the first one offered by the LLM endpoint. Unless the settings name an `api`,
-/// uses the model's first advertised supported API, else chat completions.
+/// Sets `model` to the first one offered by the LLM endpoint and `api` to its first supported API,
+/// else chat completions.
 fn with_model_and_api(settings_json: String) -> Result<String, String> {
     let mut settings: serde_json::Map<String, serde_json::Value> =
         serde_json::from_str(&settings_json)
             .map_err(|err| format!("LLM settings must be a JSON object - {err}"))?;
-    let api = match settings.get("api") {
-        None | Some(serde_json::Value::Null) => None,
-        Some(serde_json::Value::String(api)) if APIS.contains(&api.as_str()) => Some(api.clone()),
-        Some(other) => {
-            return Err(format!(
-                "LLM settings name an unsupported api {other}, expected one of {}",
-                APIS.join(", ")
-            ));
-        }
-    };
     let model = llm::list_models()?
         .into_iter()
         .next()
@@ -144,13 +134,12 @@ fn with_model_and_api(settings_json: String) -> Result<String, String> {
         .apis
         .into_iter()
         .find(|api| APIS.contains(&api.as_str()));
-    let (api, reason) = match (api, advertised) {
-        (Some(api), _) => (api, "from the LLM settings"),
-        (None, Some(api)) => (api, "advertised for it"),
-        (None, None) => (DEFAULT_API.to_string(), "by default"),
+    let (api, suffix) = match advertised {
+        Some(api) => (api, ""),
+        None => (DEFAULT_API.to_string(), " by default"),
     };
     log::info(&format!(
-        "Using {}, the first model offered by the LLM endpoint, over {api} {reason}",
+        "Using {}, the first model offered by the LLM endpoint, over {api}{suffix}",
         model.id
     ));
     settings.insert("model".to_string(), model.id.into());

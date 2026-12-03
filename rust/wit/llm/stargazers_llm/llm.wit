@@ -5,7 +5,7 @@ interface llm {
     record model {
         id: string,
         /// APIs the Obelisk Cloud LLM integration advertises in `obelisk_apis`, preferred first;
-        /// empty for other endpoints.
+        /// empty for other endpoints. A non-empty `LLM_API` env var replaces them.
         apis: list<string>,
     }
 

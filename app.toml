@@ -20,6 +20,7 @@ webhook = "sha256:9ea0b56bdc52aeddfdb2f2d161ec9c87d55770692accb3e8a98506bd003a52
 [public_env]
 GITHUB_API_BASE_URL = { optional = true }
 GITHUB_WEBHOOK_INSECURE = { optional = true }
+LLM_API = { optional = true }
 LLM_BASE_URL = { optional = true }
 TURSO_LOCATION = {}
 

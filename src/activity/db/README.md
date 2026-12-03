@@ -26,11 +26,11 @@ Rust deployment's migration cron. Applied migrations must never be edited, as th
 
 ## LLM settings
 `get-settings-json` reads the settings passed to the [LLM activity](../llm/): messages prepended to
-the user prompt, `max_tokens` and an optional `api`. The workflow always uses the first model the LLM
-endpoint offers (`<LLM_BASE_URL>/models`), so a `model` in the settings is replaced. The
-`V3__default_llm_settings` migration stores a basic prompt. To change the prompt or pin the API:
+the user prompt and `max_tokens`. The workflow fills in the first model the LLM endpoint offers
+(`<LLM_BASE_URL>/models`) and its API, replacing any `model` or `api` in the settings. The
+`V3__default_llm_settings` migration stores a basic prompt. To change it:
 ```sh
-turso db shell stargazers "UPDATE llm SET settings = json_set(settings, '$.api', 'openai_chat') WHERE id = 1"
+turso db shell stargazers "UPDATE llm SET settings = json_set(settings, '$.max_tokens', 300) WHERE id = 1"
 ```
 
 ## Running the activities

@@ -2,15 +2,17 @@
 
 Activities calling an LLM endpoint, with signatures declared in [deployment.toml](../../../deployment.toml).
 
-* `respond` sends the prompt over the API named by the settings' `api` and responds with the generated text:
+* `respond` sends the prompt over the API named by the settings' `api`, filled in by the workflow, and
+  responds with the generated text:
   * `openai_chat` (default): OpenAI Chat Completions, `<LLM_BASE_URL>/chat/completions`.
   * `openai_responses`: OpenAI Responses, `<LLM_BASE_URL>/responses`, stateless (`store: false`) and streamed.
     System messages become `instructions`.
-  * `anthropic_messages`: Anthropic Messages, `<LLM_BASE_URL>/messages`. System messages become `system`.
+  * `anthropic_messages`: Anthropic Messages, `<LLM_BASE_URL>/messages`. System messages become `system`,
+    the key is sent as both a bearer token and `x-api-key`.
 * `list-models` returns the models from `<LLM_BASE_URL>/models` as `{id, apis}`. `apis` lists the APIs
   the Obelisk Cloud LLM integration advertises in `obelisk_apis`, preferred first, and is empty for other
-  endpoints. The workflow uses the first model and, unless the settings name an `api`, that model's first
-  supported API (else `openai_chat`).
+  endpoints. A non-empty `LLM_API` replaces them for every model. The workflow uses the first model over
+  its first supported API, else `openai_chat`.
 
 ## Prerequisites
 In the cloud `LLM_BASE_URL` points to the LLM integration, which authenticates the requests,
@@ -20,7 +22,12 @@ Locally the endpoint defaults to `https://api.openai.com/v1`; another endpoint m
 with the write permission for `/v1/chat/completions`:
 ```sh
 export LLM_API_KEY="..."
-# export LLM_BASE_URL="..." # another endpoint, e.g. one with the Responses or Messages API
+# export LLM_BASE_URL="..." # another endpoint, including its version path
+# export LLM_API="..."      # the endpoint's API, when it does not advertise `obelisk_apis`
+```
+For example, to use Anthropic directly:
+```sh
+export LLM_BASE_URL="https://api.anthropic.com/v1" LLM_API="anthropic_messages" LLM_API_KEY="sk-ant-..."
 ```
 
 ## Configuration

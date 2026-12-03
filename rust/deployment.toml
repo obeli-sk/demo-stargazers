@@ -2,7 +2,10 @@
 name = "activity_llm_openai"
 location = "target/wasm32-wasip2/release/activity_llm_openai.wasm"
 exec.lock_expiry.seconds = 10
-env_vars = [{key="LLM_BASE_URL", value="${LLM_BASE_URL:-https://api.openai.com/v1}"}]
+env_vars = [
+  {key="LLM_BASE_URL", value="${LLM_BASE_URL:-https://api.openai.com/v1}"},
+  {key="LLM_API", value="${LLM_API:-}"},
+]
 [[activity_wasm.allowed_host]]
 url_prefix = "${LLM_BASE_URL:-https://api.openai.com/v1}"
 methods = ["POST"]
