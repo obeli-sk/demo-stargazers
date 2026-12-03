@@ -10,7 +10,7 @@ migrate:
 # placeholders stand in for the ones that are not set.
 verify:
 	LLM_BASE_URL="${LLM_BASE_URL:-https://llm.invalid/v1}" TURSO_LOCATION="${TURSO_LOCATION:-https://db.invalid}" \
-	obelisk server verify --dev --skip-db --allow-unavailable-runtime-config --app-config ./app.toml --deployment ./deployment.toml
+	obelisk server verify --dev --allow-unavailable-runtime-config --app-config ./app.toml --deployment ./deployment.toml
 
 test-unit:
 	node --test src/activity/db/migrate/test/*.test.mjs src/activity/llm/test/*.test.mjs
