@@ -7,9 +7,9 @@ the signatures are declared in [deployment.toml](../../deployment.toml):
 * `star-added-parallel`: like `star-added`, fetching the account info and the LLM settings concurrently.
 * `backfill`, `backfill-parallel`: walk all stargazers of a repository and run `star-added` for each.
 
-When the LLM settings name no model, [llm-settings.js](./llm-settings.js) calls `list-models` and uses the
-first model whose `apis` include `openai_chat`, falling back to the first model. The chosen model is
-logged, so it is visible in the workflow's execution log.
+[llm-settings.js](./llm-settings.js) calls `list-models` and uses the first model over its first
+supported API (`openai_chat`, `openai_responses`, `anthropic_messages`), falling back to `openai_chat`. The choice is logged, so it is visible in the
+workflow's execution log.
 
 ## Running the workflows
 ```sh

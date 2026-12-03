@@ -96,6 +96,9 @@ jobs:
       - name: cargo clippy
         run: nix develop .. --command cargo clippy --workspace --all-targets -- -D warnings
 
+      - name: Build
+        run: nix develop .. --command just build
+
       - name: Unit tests
         run: nix develop .. --command just test-unit
 
@@ -104,10 +107,5 @@ jobs:
         run: nix develop .. --command just test-integration
 
       - name: Verify deployment.toml
-        env:
-          TURSO_LOCATION: https://example.com
         run: |
-          nix develop .. --command just build
-          cp ../app.toml target/app.toml
-          nix develop .. --command obelisk server verify --dev --skip-db --fix-app-secret-exposure \
-            --allow-unavailable-runtime-config --app-config target/app.toml --deployment deployment.toml
+          nix develop .. --command just verify-fix-webhook-hash

@@ -1,28 +1,23 @@
 // Shared by the star-added workflows.
 import { listModels } from 'stargazers:llm/llm';
 
-// `respond` speaks only the chat completions API.
-const API = 'openai_chat';
+// APIs `respond` speaks, in the vocabulary of the Obelisk LLM integration's `obelisk_apis`.
+const APIS = ['openai_chat', 'openai_responses', 'anthropic_messages'];
+const DEFAULT_API = 'openai_chat';
 
-// Fills in a model when the settings do not name one: the first advertising chat completions,
-// else the first offered by the LLM endpoint.
-export function withModel(settingsJson) {
+// Sets `model` to the first one offered by the LLM endpoint and `api` to its first supported API,
+// else chat completions.
+export function withModelAndApi(settingsJson) {
     let settings;
     try {
         settings = JSON.parse(settingsJson);
     } catch (e) {
         throw `LLM settings must be JSON: ${e.message}`;
     }
-    if (settings.model) {
-        console.log(`Using model ${settings.model} from the LLM settings`);
-        return settingsJson;
-    }
-    const models = listModels();
-    if (!models.length) throw 'The LLM endpoint offers no models';
-    const compatible = models.find((model) => model.apis.includes(API));
-    const model = (compatible ?? models[0]).id;
-    console.log(compatible
-        ? `LLM settings name no model, using ${model}, the first one advertising ${API}`
-        : `LLM settings name no model and none advertises ${API}, using the first one, ${model}`);
-    return JSON.stringify({ ...settings, model });
+    const [model] = listModels();
+    if (!model) throw 'The LLM endpoint offers no models';
+    const advertised = model.apis.find((api) => APIS.includes(api));
+    const api = advertised ?? DEFAULT_API;
+    console.log(`Using ${model.id}, the first model offered by the LLM endpoint, over ${api}${advertised ? '' : ' by default'}`);
+    return JSON.stringify({ ...settings, model: model.id, api });
 }

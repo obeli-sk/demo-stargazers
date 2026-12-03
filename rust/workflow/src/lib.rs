@@ -28,7 +28,7 @@ impl Guest for Component {
             // 2. Fetch the account info from GitHub.
             let info = github::account::account_info(&login)?;
             // 3. Fetch the prompt from the database.
-            let settings_json = with_model(db::llm::get_settings_json()?)?;
+            let settings_json = with_model_and_api(db::llm::get_settings_json()?)?;
             // 4. Generate the user's description.
             let description = llm::respond(&info, &settings_json)?;
             // 5. Persist the generated description.
@@ -52,7 +52,7 @@ impl Guest for Component {
             get_settings_json_submit(&join_set_settings).map_err(|err| format!("{err:?}"))?;
             // Await the results.
             let info = account_info_await_next(&join_set_info).map_err(err_to_string)??;
-            let settings_json = with_model(
+            let settings_json = with_model_and_api(
                 get_settings_json_await_next(&join_set_settings).map_err(err_to_string)??,
             )?;
             // Generate the user's description.
@@ -116,39 +116,34 @@ impl Guest for Component {
     }
 }
 
-/// `respond` speaks only the chat completions API.
-const API: &str = "openai_chat";
+/// APIs `respond` speaks, in the vocabulary of the Obelisk LLM integration's `obelisk_apis`.
+const APIS: [&str; 3] = ["openai_chat", "openai_responses", "anthropic_messages"];
+const DEFAULT_API: &str = "openai_chat";
 
-/// Fills in a model when the settings do not name one: the first advertising chat completions,
-/// else the first offered by the LLM endpoint.
-fn with_model(settings_json: String) -> Result<String, String> {
+/// Sets `model` to the first one offered by the LLM endpoint and `api` to its first supported API,
+/// else chat completions.
+fn with_model_and_api(settings_json: String) -> Result<String, String> {
     let mut settings: serde_json::Map<String, serde_json::Value> =
         serde_json::from_str(&settings_json)
             .map_err(|err| format!("LLM settings must be a JSON object - {err}"))?;
-    if let Some(model) = settings.get("model").filter(|model| !model.is_null()) {
-        let model = model
-            .as_str()
-            .map_or_else(|| model.to_string(), str::to_string);
-        log::info(&format!("Using model {model} from the LLM settings"));
-        return Ok(settings_json);
-    }
-    let models = llm::list_models()?;
-    let compatible = models
-        .iter()
-        .find(|model| model.apis.iter().any(|api| api == API));
-    let model = compatible
-        .or(models.first())
-        .ok_or("the LLM endpoint offers no models")?
-        .id
-        .clone();
-    log::info(&if compatible.is_some() {
-        format!("LLM settings name no model, using {model}, the first one advertising {API}")
-    } else {
-        format!(
-            "LLM settings name no model and none advertises {API}, using the first one, {model}"
-        )
-    });
-    settings.insert("model".to_string(), model.into());
+    let model = llm::list_models()?
+        .into_iter()
+        .next()
+        .ok_or("the LLM endpoint offers no models")?;
+    let advertised = model
+        .apis
+        .into_iter()
+        .find(|api| APIS.contains(&api.as_str()));
+    let (api, suffix) = match advertised {
+        Some(api) => (api, ""),
+        None => (DEFAULT_API.to_string(), " by default"),
+    };
+    log::info(&format!(
+        "Using {}, the first model offered by the LLM endpoint, over {api}{suffix}",
+        model.id
+    ));
+    settings.insert("model".to_string(), model.id.into());
+    settings.insert("api".to_string(), api.into());
     Ok(serde_json::Value::Object(settings).to_string())
 }
 
