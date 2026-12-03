@@ -12,7 +12,7 @@ export default function star_added(login, repo) {
     if (description != null) return;
     // 2. Fetch the account info from GitHub.
     const info = accountInfo(login);
-    // 3. Fetch the prompt from the database, picking a model and API unless set.
+    // 3. Fetch the prompt from the database, using the first model the LLM endpoint offers.
     const settingsJson = withModelAndApi(getSettingsJson());
     // 4. Generate the user's description.
     const generated = llmRespond(info, settingsJson);
@@ -74,8 +74,8 @@ obelisk cloud app push --env TURSO_LOCATION --secret TURSO_TOKEN --secret GITHUB
 ```
 LLM and GitHub requests go through the cloud integrations (`[cloud.integrations]` in `app.toml`),
 so no API keys are needed. The LLM activity speaks the OpenAI Chat Completions and Responses APIs
-and the Anthropic Messages API. Unless the LLM settings name a model and API, the workflow picks
-them from the models the LLM integration lists and the APIs it advertises for each.
+and the Anthropic Messages API. The workflow uses the first model the LLM integration lists, over
+the first supported API it advertises for that model.
 
 ### 4. Set up the GitHub webhook
 `obelisk cloud app status` prints the app's URL, `https://<app>.obelisk.works/`.

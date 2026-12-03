@@ -301,7 +301,13 @@ async fn anthropic_messages(settings: &Settings, messages: &[Message]) -> Result
     if !system.is_empty() {
         body["system"] = system.into();
     }
-    let text = post("/messages", &[("anthropic-version", "2023-06-01")], body).await?;
+    // Anthropic's own API authenticates with x-api-key, gateways with the bearer token.
+    let api_key = env::var(ENV_LLM_API_KEY).ok();
+    let mut headers = vec![("anthropic-version", "2023-06-01")];
+    if let Some(api_key) = &api_key {
+        headers.push(("x-api-key", api_key));
+    }
+    let text = post("/messages", &headers, body).await?;
     let response: AnthropicResponse = parse_json(&text)?;
     joined_text(response.content.iter(), "text")
         .ok_or_else(|| "No text content in the LLM response".to_string())

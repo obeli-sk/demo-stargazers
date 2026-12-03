@@ -9,8 +9,8 @@ Activities calling an LLM endpoint, with signatures declared in [deployment.toml
   * `anthropic_messages`: Anthropic Messages, `<LLM_BASE_URL>/messages`. System messages become `system`.
 * `list-models` returns the models from `<LLM_BASE_URL>/models` as `{id, apis}`. `apis` lists the APIs
   the Obelisk Cloud LLM integration advertises in `obelisk_apis`, preferred first, and is empty for other
-  endpoints. Unless the settings name them, the workflow picks the first model advertising a supported API
-  (else the first model) and that model's first supported API (else `openai_chat`).
+  endpoints. The workflow uses the first model and, unless the settings name an `api`, that model's first
+  supported API (else `openai_chat`).
 
 ## Prerequisites
 In the cloud `LLM_BASE_URL` points to the LLM integration, which authenticates the requests,

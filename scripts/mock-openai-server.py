@@ -28,9 +28,9 @@ def read_body(handler):
     return bytes(body)
 
 
-# The first model advertises no supported API, so the workflow must pick the second, over the Responses API.
-MODELS = [{"id": "mock-model", "object": "model", "obelisk_apis": ["future_api"]},
-          {"id": "mock-model-2", "object": "model", "obelisk_apis": ["openai_responses", "openai_chat"]}]
+# The workflow uses the first model, over its first supported API, the Responses API.
+MODELS = [{"id": "mock-model", "object": "model", "obelisk_apis": ["future_api", "openai_responses", "openai_chat"]},
+          {"id": "mock-model-2", "object": "model", "obelisk_apis": ["anthropic_messages"]}]
 
 
 def last_user_text(messages):
@@ -93,6 +93,8 @@ class MockOpenAIHandler(BaseHTTPRequestHandler):
             text = mock_reply("messages", request_data, request_data.get("messages", []))
             if request_data.get("system"):
                 text += " (with system)"
+            if self.headers.get("x-api-key"):
+                text += " (with x-api-key)"
             self.send_json({
                 "id": "msg_mock",
                 "type": "message",

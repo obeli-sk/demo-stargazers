@@ -21,7 +21,7 @@ export default function star_added(login, repo) {
     // 2. Fetch the account info from GitHub.
     const info = accountInfo(login);
 
-    // 3. Fetch the LLM prompt settings from the database, picking a model and API unless set.
+    // 3. Fetch the LLM prompt settings from the database, using the first model the LLM endpoint offers.
     const settingsJson = withModelAndApi(getSettingsJson());
 
     // 4. Generate the user's description using the LLM.

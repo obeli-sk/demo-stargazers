@@ -38,9 +38,9 @@ test('responses over a stream, system messages as instructions', async () => {
         'This is a mock responses response for testing, model mock-model. User asked about: hello (with instructions)');
 });
 
-test('anthropic messages, system messages as system', async () => {
+test('anthropic messages, system messages as system, key as x-api-key', async () => {
     assert.equal(await respond('hello', settings('anthropic_messages')),
-        'This is a mock messages response for testing, model mock-model. User asked about: hello (with system)');
+        'This is a mock messages response for testing, model mock-model. User asked about: hello (with system) (with x-api-key)');
 });
 
 test('unknown api', async () => {

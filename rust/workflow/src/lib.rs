@@ -120,94 +120,40 @@ impl Guest for Component {
 const APIS: [&str; 3] = ["openai_chat", "openai_responses", "anthropic_messages"];
 const DEFAULT_API: &str = "openai_chat";
 
-fn string_setting(
-    settings: &serde_json::Map<String, serde_json::Value>,
-    key: &str,
-) -> Result<Option<String>, String> {
-    match settings.get(key) {
-        None | Some(serde_json::Value::Null) => Ok(None),
-        Some(serde_json::Value::String(value)) => Ok(Some(value.clone())),
-        Some(other) => Err(format!(
-            "LLM settings `{key}` must be a string, got {other}"
-        )),
-    }
-}
-
-/// Fills in `model` and `api` unless the settings name them. Without a model, the first one
-/// advertising a supported API is used, else the first one offered by the LLM endpoint.
-/// Without an API, the model's first advertised supported API is used, else chat completions.
+/// Sets `model` to the first one offered by the LLM endpoint. Unless the settings name an `api`,
+/// uses the model's first advertised supported API, else chat completions.
 fn with_model_and_api(settings_json: String) -> Result<String, String> {
     let mut settings: serde_json::Map<String, serde_json::Value> =
         serde_json::from_str(&settings_json)
             .map_err(|err| format!("LLM settings must be a JSON object - {err}"))?;
-    let model = string_setting(&settings, "model")?;
-    let api = string_setting(&settings, "api")?;
-    if let Some(api) = &api
-        && !APIS.contains(&api.as_str())
-    {
-        return Err(format!(
-            "LLM settings name an unsupported api '{api}', expected one of {}",
-            APIS.join(", ")
-        ));
-    }
-    if let (Some(model), Some(api)) = (&model, &api) {
-        log::info(&format!(
-            "Using model {model} over {api} from the LLM settings"
-        ));
-        return Ok(settings_json);
-    }
-    let models = llm::list_models()?;
-    let supported = |candidate: &llm::Model| {
-        candidate
-            .apis
-            .iter()
-            .find(|api| APIS.contains(&api.as_str()))
-            .cloned()
-    };
-    let (model, advertised) = if let Some(model) = model {
-        log::info(&format!("Using model {model} from the LLM settings"));
-        let advertised = models
-            .iter()
-            .find(|candidate| candidate.id == model)
-            .and_then(supported);
-        (model, advertised)
-    } else {
-        let compatible = models
-            .iter()
-            .find(|candidate| supported(candidate).is_some());
-        let chosen = compatible
-            .or(models.first())
-            .ok_or("the LLM endpoint offers no models")?;
-        log::info(&if compatible.is_some() {
-            format!(
-                "LLM settings name no model, using {}, the first one advertising a supported API",
-                chosen.id
-            )
-        } else {
-            format!(
-                "LLM settings name no model and none advertises a supported API, using the first one, {}",
-                chosen.id
-            )
-        });
-        (chosen.id.clone(), supported(chosen))
-    };
-    let api = match (api, advertised) {
-        (Some(api), _) => {
-            log::info(&format!("Using {api} from the LLM settings"));
-            api
-        }
-        (None, Some(api)) => {
-            log::info(&format!(
-                "Using {api}, the first supported API advertised for {model}"
+    let api = match settings.get("api") {
+        None | Some(serde_json::Value::Null) => None,
+        Some(serde_json::Value::String(api)) if APIS.contains(&api.as_str()) => Some(api.clone()),
+        Some(other) => {
+            return Err(format!(
+                "LLM settings name an unsupported api {other}, expected one of {}",
+                APIS.join(", ")
             ));
-            api
-        }
-        (None, None) => {
-            log::info(&format!("Using the default {DEFAULT_API}"));
-            DEFAULT_API.to_string()
         }
     };
-    settings.insert("model".to_string(), model.into());
+    let model = llm::list_models()?
+        .into_iter()
+        .next()
+        .ok_or("the LLM endpoint offers no models")?;
+    let advertised = model
+        .apis
+        .into_iter()
+        .find(|api| APIS.contains(&api.as_str()));
+    let (api, reason) = match (api, advertised) {
+        (Some(api), _) => (api, "from the LLM settings"),
+        (None, Some(api)) => (api, "advertised for it"),
+        (None, None) => (DEFAULT_API.to_string(), "by default"),
+    };
+    log::info(&format!(
+        "Using {}, the first model offered by the LLM endpoint, over {api} {reason}",
+        model.id
+    ));
+    settings.insert("model".to_string(), model.id.into());
     settings.insert("api".to_string(), api.into());
     Ok(serde_json::Value::Object(settings).to_string())
 }

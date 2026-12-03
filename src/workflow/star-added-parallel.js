@@ -28,7 +28,7 @@ export default function star_added_parallel(login, repo) {
     // Await account info.
     const infoResult = accountInfoAwaitNext(jsInfo);
 
-    // Await settings, picking a model and API unless set.
+    // Await settings, using the first model the LLM endpoint offers.
     const settingsResult = withModelAndApi(getSettingsJsonAwaitNext(jsSettings));
 
     console.log(`Got info and settings for ${login}, generating description...`);

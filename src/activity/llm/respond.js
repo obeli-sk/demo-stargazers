@@ -89,7 +89,10 @@ async function anthropicMessages(settings, messages) {
     };
     const system = systemText(messages);
     if (system) body.system = system;
-    const data = JSON.parse(await post('/messages', { 'anthropic-version': '2023-06-01' }, body));
+    // Anthropic's own API authenticates with x-api-key, gateways with the bearer token.
+    const apiKey = process.env['LLM_API_KEY'];
+    const headers = { 'anthropic-version': '2023-06-01', ...(apiKey ? { 'x-api-key': apiKey } : {}) };
+    const data = JSON.parse(await post('/messages', headers, body));
     const text = (data.content || [])
         .filter((block) => block.type === 'text')
         .map((block) => block.text)
