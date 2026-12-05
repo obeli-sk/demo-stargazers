@@ -98,7 +98,7 @@ start_sqld "$SQLD_PORT" "$SQLD_DIR"
 node src/activity/db/migrate/migrate.mjs
 
 # The checked-in name is a placeholder that every user replaces.
-obelisk generate app-name -a "$APP_TOML" >/dev/null
+obelisk generate app-name --update-app-config "$APP_TOML" >/dev/null
 # Approve this build's exposure digests in the temporary app policy.
 obelisk server verify --skip-db --fix --server-config "$SERVER_TOML" --app-config "$APP_TOML" --deployment "$DEPLOYMENT_TOML"
 obelisk server run --server-config "$SERVER_TOML" --app-config "$APP_TOML" --deployment "$DEPLOYMENT_TOML" &

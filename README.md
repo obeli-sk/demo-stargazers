@@ -53,7 +53,7 @@ and keeps the variables below.
 ```sh
 git clone https://github.com/obeli-sk/demo-stargazers.git
 cd demo-stargazers
-obelisk generate app-name   # picks a unique name and writes it to app.toml
+obelisk generate app-name --update-app-config   # picks a unique name and writes it to app.toml
 ```
 
 ### 2. Set up Turso and the webhook secret
