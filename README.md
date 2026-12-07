@@ -55,6 +55,9 @@ git clone https://github.com/obeli-sk/demo-stargazers.git
 cd demo-stargazers
 obelisk generate app-name --update-app-config   # picks a unique name and writes it to app.toml
 ```
+To leave `app.toml` unchanged, run `export OBELISK_APP_NAME=$(obelisk generate app-name)` instead.
+The exported name takes precedence over `app_name` in `app.toml`, so keep it exported, or pass
+`--app NAME`, for later `obelisk cloud` commands.
 
 ### 2. Set up Turso and the webhook secret
 Create a [Turso](https://turso.tech) database and a token, then pick a secret for the GitHub webhook:
