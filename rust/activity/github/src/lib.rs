@@ -1,17 +1,9 @@
-use cynic::GraphQlResponse;
 use generated::export;
 use generated::exports::stargazers::github::account::Guest;
-use generated::exports::stargazers::github::account::Stargazers;
-use serde::Serialize;
-use stargazers::{
-    QueryStargazers, QueryStargazersVariables, Repository, StargazerConnection, StargazerEdge,
-    UniformResourceLocatable,
-};
 use wstd::{
     http::{Body, Client, Method, Request, StatusCode},
     runtime::block_on,
 };
-mod stargazers;
 
 const ENV_GITHUB_TOKEN: &str = "GITHUB_TOKEN_STARGAZERS";
 const ENV_GITHUB_API_BASE_URL: &str = "GITHUB_API_BASE_URL";
@@ -28,10 +20,16 @@ export!(Component with_types_in generated);
 #[serde(rename_all = "camelCase")]
 struct GraphQLRequest {
     query: &'static str,
-    variables: serde_json::Value,
+    variables: UserArguments,
 }
 
-async fn send_query<T: Serialize, R: serde::de::DeserializeOwned>(query: T) -> Result<R, String> {
+#[derive(serde::Deserialize)]
+struct GraphQLResponse {
+    data: Option<serde_json::Value>,
+    errors: Option<serde_json::Value>,
+}
+
+async fn send_query(query: GraphQLRequest) -> Result<GraphQLResponse, String> {
     let github_api_base_url = std::env::var(ENV_GITHUB_API_BASE_URL)
         .unwrap_or_else(|_| "https://api.github.com".to_string());
     let mut req = Request::builder()
@@ -63,46 +61,13 @@ async fn send_query<T: Serialize, R: serde::de::DeserializeOwned>(query: T) -> R
         .map_err(|err| format!("deserialization error - {err:?}"))
 }
 
-fn extract_stargazers(
-    resp: GraphQlResponse<QueryStargazers>,
-) -> Result<Option<Stargazers>, String> {
-    match resp {
-        GraphQlResponse {
-            data:
-                Some(QueryStargazers {
-                    resource:
-                        Some(UniformResourceLocatable::Repository(Repository {
-                            stargazers:
-                                StargazerConnection {
-                                    nodes: Some(nodes),
-                                    edges: Some(mut edges),
-                                },
-                            __typename: _,
-                        })),
-                }),
-            errors: None,
-        } => match edges.pop() {
-            Some(Some(StargazerEdge { cursor })) => {
-                let logins = nodes
-                    .into_iter()
-                    .filter_map(|user| user.map(|u| u.login))
-                    .collect();
-                Ok(Some(Stargazers { cursor, logins }))
-            }
-            _ => Ok(None),
-        },
-        other => Err(format!("Unexpected response - {other:?}")),
-    }
-}
-
 impl Guest for Component {
     fn account_info(login: String) -> Result<String, String> {
         let query = GraphQLRequest {
             query: QUERY_ACCOUNT_INFO,
-            variables: serde_json::to_value(&UserArguments { login })
-                .expect("`UserArguments` must be serializable"),
+            variables: UserArguments { login },
         };
-        let resp: GraphQlResponse<serde_json::Value> = block_on(send_query(query))?;
+        let resp = block_on(send_query(query))?;
         if let Some(mut data) = resp.data {
             // backcompat: 0.1.0 account-info returns counts under stargazers.totalCount.
             if let Some(nodes) = data
@@ -125,22 +90,6 @@ impl Guest for Component {
         } else {
             Err(format!("data part is missing, errors: {:?}", resp.errors))
         }
-    }
-
-    fn list_stargazers(
-        repo: String,
-        page_size: u8,
-        cursor: Option<String>,
-    ) -> Result<Option<Stargazers>, String> {
-        use cynic::QueryBuilder;
-        let vars = QueryStargazersVariables {
-            cursor,
-            page: i32::from(page_size),
-            repo: stargazers::Uri(repo),
-        };
-        let query = QueryStargazers::build(vars);
-        let resp: GraphQlResponse<QueryStargazers> = block_on(send_query(query))?;
-        extract_stargazers(resp)
     }
 }
 
@@ -186,10 +135,7 @@ pub struct UserArguments {
 mod tests {
     use crate::Component;
     use crate::generated::exports::stargazers::github::account::Guest;
-    use crate::{
-        ENV_GITHUB_API_BASE_URL, ENV_GITHUB_TOKEN, extract_stargazers, stargazers::QueryStargazers,
-    };
-    use cynic::GraphQlResponse;
+    use crate::{ENV_GITHUB_API_BASE_URL, ENV_GITHUB_TOKEN};
 
     fn set_up() {
         let test_token = std::env::var(format!("TEST_{ENV_GITHUB_TOKEN}")).unwrap_or_else(|_| {
@@ -215,74 +161,5 @@ mod tests {
             assert!(repository["stargazers"]["totalCount"].is_u64());
             assert!(repository.get("stargazerCount").is_none());
         }
-    }
-
-    #[test]
-    #[ignore]
-    fn list_stargazers_request_should_succeed() {
-        set_up();
-        let repo =
-            std::env::var("TEST_GITHUB_REPO").expect("`TEST_GITHUB_REPO` envvar must be set");
-        let page_size = 5;
-        let cursor = std::env::var("TEST_GITHUB_STARGAZERS_CURSOR").ok();
-        let res = Component::list_stargazers(repo, page_size, cursor);
-        let res = res.unwrap();
-        println!("{res:?}");
-    }
-
-    #[test]
-    fn extract_stargazers_should_return_last_cursor_and_logins() {
-        let resp = serde_json::json!(
-            {
-              "data": {
-                "resource": {
-                  "__typename": "Repository",
-                  "stargazers": {
-                    "nodes": [
-                      {
-                        "login": "aa"
-                      },
-                      {
-                        "login": "bb"
-                      }
-                    ],
-                    "edges": [
-                      {
-                        "cursor": "cc"
-                      },
-                      {
-                        "cursor": "dd"
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-        );
-        let resp: GraphQlResponse<QueryStargazers> = serde_json::from_value(resp).unwrap();
-        let resp = extract_stargazers(resp).unwrap();
-        let resp = resp.unwrap();
-        assert_eq!("dd", resp.cursor);
-        assert_eq!(vec!["aa".to_string(), "bb".to_string()], resp.logins);
-    }
-
-    #[test]
-    fn extract_empty_stargazers_should_return_none() {
-        let resp = serde_json::json!(
-            {
-              "data": {
-                "resource": {
-                  "__typename": "Repository",
-                  "stargazers": {
-                    "nodes": [],
-                    "edges": []
-                  }
-                }
-              }
-            }
-        );
-        let resp: GraphQlResponse<QueryStargazers> = serde_json::from_value(resp).unwrap();
-        let resp = extract_stargazers(resp).unwrap();
-        assert!(resp.is_none());
     }
 }

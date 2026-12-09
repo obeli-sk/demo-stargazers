@@ -28,29 +28,18 @@ class MockGitHubHandler(BaseHTTPRequestHandler):
             return
 
         request = json.loads(read_body(self))
-        variables = request.get("variables", {})
-        if "repo" in variables:
-            response = {
-                "data": {
-                    "resource": {
-                        "__typename": "Repository",
-                        "stargazers": {"nodes": [], "edges": []},
-                    }
+        login = request.get("variables", {}).get("login", "test-stargazer")
+        response = {
+            "data": {
+                "user": {
+                    "login": login,
+                    "organizations": {"nodes": []},
+                    "topRepositories": {
+                        "nodes": [{"name": "example", "stargazerCount": 0}, None],
+                    },
                 }
             }
-        else:
-            login = variables.get("login", "test-stargazer")
-            response = {
-                "data": {
-                    "user": {
-                        "login": login,
-                        "organizations": {"nodes": []},
-                        "topRepositories": {
-                            "nodes": [{"name": "example", "stargazerCount": 0}, None],
-                        },
-                    }
-                }
-            }
+        }
         body = json.dumps(response).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")

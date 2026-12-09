@@ -1,6 +1,6 @@
 # GitHub Activity (Rust)
 
-Rust implementation of the [GitHub activities](../../../src/activity/github/README.md), which describe the prerequisites.
+Rust implementation of the [GitHub activity](../../../src/activity/github/README.md), which describe the prerequisites.
 
 ## Running the activity
 Build the Rust components and run Obelisk with `rust/deployment.toml`, from the `rust` directory:
@@ -24,7 +24,5 @@ cargo nextest run
 ```sh
 export TEST_GITHUB_TOKEN_STARGAZERS="..."
 export TEST_GITHUB_LOGIN="..."
-export TEST_GITHUB_REPO="..."
-# optionally export TEST_GITHUB_STARGAZERS_CURSOR="..."
 cargo nextest run -- --ignored
 ```
