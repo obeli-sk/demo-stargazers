@@ -45,7 +45,7 @@ the components and their signatures. The same app is also implemented in Rust, s
 ## Deploying to Obelisk Cloud
 
 Requires [Obelisk](https://github.com/obeli-sk/obelisk) and [just](https://github.com/casey/just). With [Nix](https://nixos.org/) and
-[direnv](https://github.com/direnv/direnv), `cp .envrc-cloud-example .envrc` provides all of them
+[direnv](https://github.com/direnv/direnv), `cp .envrc-example-cloud .envrc` provides all of them
 and keeps the variables below.
 
 ### 1. Clone and log in
@@ -128,7 +128,7 @@ gh api --paginate "repos/$OWNER/$REPO/hooks" --jq '.[] | {id, url: .config.url, 
 ## Running locally
 
 ### Environment
-With Nix and direnv, `cp .envrc-local-example .envrc`, fill in the values and `direnv allow`.
+With Nix and direnv, `cp .envrc-example-local .envrc`, fill in the values and `direnv allow`.
 Otherwise install the tools listed in the [Nix flake](./flake.nix); optionally
 [Cloudflared](https://github.com/cloudflare/cloudflared) for exposing the webhook endpoint.
 The exact versions used for development and testing are in [dev-deps.txt](./dev-deps.txt).
