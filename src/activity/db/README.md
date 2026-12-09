@@ -12,13 +12,11 @@ the signatures are declared in [deployment.toml](../../../deployment.toml).
 ## Schema migrations
 The [migrations](./migrations/) use the format of [refinery](https://github.com/rust-db/refinery)
 and are declared in `app.toml` (`migrations = { dir = "..." }`). The cloud applies them before the
-app starts and `obelisknet-local sql` when it starts or a migration changes. Both keep refinery's
-`refinery_schema_history` table and refuse clients' writes to it, so the
-[Rust implementation](../../../rust/activity/db/), which embeds the same files, only checks that
-they were applied.
+app starts and `obelisknet-local sql` when it starts or a migration changes. Both the JavaScript and
+the [Rust implementation](../../../rust/activity/db/) rely on that and carry no migrations of their own.
 
-To add a migration, create the next `V{version}__{name}.sql` file and bump the `params` of the
-Rust deployment's migration cron. Applied migrations must never be edited, as their checksums are verified.
+To add a migration, create the next `V{version}__{name}.sql` file. Applied migrations must never be
+edited, as their checksums are verified.
 
 ## LLM settings
 `get-settings-json` reads the settings passed to the [LLM activity](../llm/): messages prepended to

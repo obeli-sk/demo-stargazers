@@ -61,10 +61,3 @@ name = "stargazers_ui"
 location = "ui/stargazers.js"
 http_server = "internal"
 routes = [{ methods = ["GET"], route = "/" }, { methods = ["GET"], route = "/:owner/:repo" }]
-
-# Bump `params` with every new migration: it must match the latest one, and a changed entry runs again.
-[[cron]]
-name = "migrate_db"
-ffqn = "stargazers:db/migration.migrate"
-params = '[3]'
-schedule = "@once"

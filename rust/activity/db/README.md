@@ -1,10 +1,7 @@
 # Database Activity (Rust)
 
 Rust implementation of the [database activities](../../../src/activity/db/README.md), which describe the
-prerequisites, migrations and LLM settings. The SQL service applies the migrations;
-`stargazers:db/migration.migrate`, which `rust/deployment.toml` runs once per deployment with an
-`@once` cron, checks with [refinery](https://github.com/rust-db/refinery) that the embedded copies
-match and are all applied.
+prerequisites, migrations and LLM settings.
 
 ## Running the activity
 Build the Rust components and run Obelisk with `rust/deployment.toml`, from the `rust` directory:
