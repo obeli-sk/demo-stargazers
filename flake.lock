@@ -61,11 +61,71 @@
         "type": "github"
       }
     },
+    "obelisknet-integrations": {
+      "inputs": {
+        "flake-utils": [
+          "obelisknet-local",
+          "flake-utils"
+        ],
+        "nixpkgs": [
+          "obelisknet-local",
+          "nixpkgs"
+        ],
+        "rust-overlay": [
+          "obelisknet-local",
+          "rust-overlay"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796809691,
+        "narHash": "sha256-kx1oI7muFp0yO1GIIZMKfy0PJ4Tx1znGqG4fyBmntnw=",
+        "owner": "obeli-sk",
+        "repo": "obelisknet-integrations",
+        "rev": "4ee8e9b44c2e9549467dde72368ba91631838e27",
+        "type": "github"
+      },
+      "original": {
+        "owner": "obeli-sk",
+        "repo": "obelisknet-integrations",
+        "type": "github"
+      }
+    },
+    "obelisknet-local": {
+      "inputs": {
+        "flake-utils": [
+          "flake-utils"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "obelisk": [
+          "obelisk"
+        ],
+        "obelisknet-integrations": "obelisknet-integrations",
+        "rust-overlay": [
+          "rust-overlay"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796810327,
+        "narHash": "sha256-5+J52yp8DdWCMsNAFNMTjlIgB9Ky2FdNpK7QFtE81Pc=",
+        "owner": "obeli-sk",
+        "repo": "obelisknet-local",
+        "rev": "ea56a5ce7a59104f09561ac6a1bb28ff5b3daff9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "obeli-sk",
+        "repo": "obelisknet-local",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "flake-utils": "flake-utils",
         "nixpkgs": "nixpkgs",
         "obelisk": "obelisk",
+        "obelisknet-local": "obelisknet-local",
         "rust-overlay": "rust-overlay"
       }
     },
