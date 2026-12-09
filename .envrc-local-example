@@ -1,8 +1,11 @@
 use flake .
 watch_file ./rust/rust-toolchain.toml ./flake.nix
 
-export TURSO_TOKEN="..."
-export TURSO_LOCATION="https://[yourdb].turso.io"
+# `obelisknet-local sql` serves the app's database and applies its migrations.
+export DATABASE_URL="http://127.0.0.1:9198"
+# Or a Turso Cloud database, which also needs a token:
+# export DATABASE_URL="https://[yourdb].turso.io"
+# export TURSO_TOKEN="..."
 export GITHUB_WEBHOOK_SECRET="..."
 # In the cloud, the integrations authenticate GitHub and LLM requests instead.
 export GITHUB_TOKEN_STARGAZERS="..."
@@ -10,11 +13,11 @@ export LLM_API_KEY="..."
 export LLM_BASE_URL="https://api.openai.com/v1" # any endpoint with a supported API, including its version path
 # export LLM_API="anthropic_messages" # openai_chat (default), openai_responses or anthropic_messages
 
-# `just test-e2e` uses the real GitHub, local sqld and a mocked LLM.
+# `just test-e2e` uses the real GitHub, `obelisknet-local sql` and a mocked LLM.
 export TEST_GITHUB_LOGIN="..."
 # Rust integration tests against real services, see the READMEs in rust/.
 export TEST_GITHUB_TOKEN_STARGAZERS="..."
 export TEST_GITHUB_REPO="..."
 export TEST_LLM_API_KEY="..."
-export TEST_TURSO_TOKEN="..."
-export TEST_TURSO_LOCATION="..."
+export TEST_DATABASE_URL="..."
+# export TEST_TURSO_TOKEN="..." # Turso Cloud only

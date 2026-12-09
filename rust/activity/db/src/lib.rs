@@ -15,7 +15,7 @@ use turso::{TursoClient, TursoValue};
 use wstd::runtime::block_on;
 
 pub const ENV_TURSO_TOKEN: &str = "TURSO_TOKEN";
-pub const ENV_TURSO_LOCATION: &str = "TURSO_LOCATION";
+pub const ENV_DATABASE_URL: &str = "DATABASE_URL";
 
 // `:now`, or 1ms after the latest `updated_at` when not later, so `ORDER BY updated_at` has no ties.
 const NEXT_UPDATED_AT: &str = "max(:now, coalesce(strftime('%Y-%m-%dT%H:%M:%fZ', \
@@ -474,7 +474,7 @@ mod tests {
         use wstd::runtime::block_on;
 
         use crate::{
-            Component, ENV_TURSO_LOCATION, ENV_TURSO_TOKEN,
+            Component, ENV_DATABASE_URL, ENV_TURSO_TOKEN,
             generated::exports::stargazers::db::llm::Guest as _,
             generated::exports::stargazers::db::migration::Guest as _,
             generated::exports::stargazers::db::user::{Guest as _, Ordering, Stargazer},
@@ -483,17 +483,13 @@ mod tests {
         };
 
         fn set_up() {
-            let test_token =
-                std::env::var(format!("TEST_{ENV_TURSO_TOKEN}")).unwrap_or_else(|_| {
-                    panic!("TEST_{ENV_TURSO_TOKEN} must be set as an environment variable")
-                });
-            unsafe { std::env::set_var(ENV_TURSO_TOKEN, test_token) };
-
-            let test_location =
-                std::env::var(format!("TEST_{ENV_TURSO_LOCATION}")).unwrap_or_else(|_| {
-                    panic!("TEST_{ENV_TURSO_LOCATION} must be set as an environment variable")
-                });
-            unsafe { std::env::set_var(ENV_TURSO_LOCATION, test_location) };
+            if let Ok(test_token) = std::env::var(format!("TEST_{ENV_TURSO_TOKEN}")) {
+                unsafe { std::env::set_var(ENV_TURSO_TOKEN, test_token) };
+            }
+            let test_url = std::env::var(format!("TEST_{ENV_DATABASE_URL}")).unwrap_or_else(|_| {
+                panic!("TEST_{ENV_DATABASE_URL} must be set as an environment variable")
+            });
+            unsafe { std::env::set_var(ENV_DATABASE_URL, test_url) };
             Component::migrate(latest_version().unwrap()).unwrap();
         }
 

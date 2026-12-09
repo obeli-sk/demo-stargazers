@@ -7,10 +7,17 @@ public_http_servers = ["external"]
 llm = { type = "llm", env = "LLM_BASE_URL" }
 github = { type = "github", env = "GITHUB_API_BASE_URL" }
 
+# The app's own database in the cloud, migrated before the app starts. Locally `obelisknet-local sql`
+# or any libSQL server; Turso Cloud also needs TURSO_TOKEN.
+[cloud.integrations.db]
+type = "sql"
+env = "DATABASE_URL"
+migrations = { dir = "src/activity/db/migrations" }
+
 [secrets]
 LLM_API_KEY = { optional = true }
 GITHUB_TOKEN_STARGAZERS = { optional = true }
-TURSO_TOKEN = {}
+TURSO_TOKEN = { optional = true }
 
 [secrets.GITHUB_WEBHOOK_SECRET]
 
@@ -22,7 +29,7 @@ GITHUB_API_BASE_URL = { optional = true }
 GITHUB_WEBHOOK_INSECURE = { optional = true }
 LLM_API = { optional = true }
 LLM_BASE_URL = {}
-TURSO_LOCATION = {}
+DATABASE_URL = {}
 
 [[outbound_http.allowed_host]]
 url_prefix = "${LLM_BASE_URL}"
@@ -46,8 +53,8 @@ secrets = [{ name = "GITHUB_TOKEN_STARGAZERS", optional = true }]
 replace_in = ["headers"]
 
 [[outbound_http.allowed_host]]
-url_prefix = "${TURSO_LOCATION}"
+url_prefix = "${DATABASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/v2/pipeline$"
-secrets = ["TURSO_TOKEN"]
+secrets = [{ name = "TURSO_TOKEN", optional = true }]
 replace_in = ["headers"]

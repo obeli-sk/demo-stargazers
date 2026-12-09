@@ -19,7 +19,7 @@ clippy:
 verify-fix-webhook-hash:
 	mkdir -p target
 	cp ../app.toml target/app.toml
-	LLM_BASE_URL="${LLM_BASE_URL:-https://llm.invalid/v1}" TURSO_LOCATION="${TURSO_LOCATION:-https://db.invalid}" \
+	LLM_BASE_URL="${LLM_BASE_URL:-https://llm.invalid/v1}" DATABASE_URL="${DATABASE_URL:-https://db.invalid}" \
 	obelisk server verify --dev \
 		--fix-app-secret-exposure \
 		--allow-unavailable-runtime-config --app-config target/app.toml --deployment deployment.toml

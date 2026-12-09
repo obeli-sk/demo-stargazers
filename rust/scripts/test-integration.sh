@@ -25,9 +25,8 @@ trap cleanup EXIT
 
 export TEST_LLM_API_KEY="mock-api-key-for-testing"
 export TEST_LLM_BASE_URL="http://127.0.0.1:$MOCK_OPENAI_PORT/v1"
-# sqld runs without auth, any token is accepted.
-export TEST_TURSO_TOKEN="local"
-export TEST_TURSO_LOCATION="http://127.0.0.1:$SQLD_PORT"
+# sqld runs without auth, so no token.
+export TEST_DATABASE_URL="http://127.0.0.1:$SQLD_PORT"
 export TEST_GITHUB_TOKEN_STARGAZERS="mock-token-for-testing"
 export TEST_GITHUB_API_BASE_URL="http://127.0.0.1:$MOCK_GITHUB_PORT"
 export TEST_GITHUB_LOGIN="test-stargazer"
@@ -49,13 +48,6 @@ until curl -sf -X POST "$TEST_LLM_BASE_URL/chat/completions" -d '{}' >/dev/null 
     sleep 0.5
 done
 start_sqld "$SQLD_PORT" "$SQLD_DIR"
-# Migrate with the JS port first, so the Rust tests check its history is compatible with refinery.
-TURSO_TOKEN="$TEST_TURSO_TOKEN" TURSO_LOCATION="$TEST_TURSO_LOCATION" node --input-type=module -e '
-import assert from "node:assert/strict";
-import { loadMigrations, migrate } from "../src/activity/db/migrate/migrate.mjs";
-const versions = loadMigrations().map((m) => m.version).sort((a, b) => a - b);
-assert.deepEqual(await migrate(), versions);
-'
 
 (
 cd activity/github

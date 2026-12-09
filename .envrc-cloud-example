@@ -1,6 +1,4 @@
 use flake .
 
-# Used by `just migrate` and `obelisk cloud app push`.
-export TURSO_TOKEN="..."
-export TURSO_LOCATION="https://[yourdb].turso.io"
+# The cloud sets DATABASE_URL to the app's own database. Used by `obelisk cloud app push`.
 export GITHUB_WEBHOOK_SECRET="..."

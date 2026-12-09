@@ -1,25 +1,24 @@
-# Turso activities
+# Database activities
 
-Persist stargazers and the LLM settings in [Turso](https://turso.tech/) over the
+Persist stargazers and the LLM settings in a SQL database over the
 [libSQL Remote Protocol](https://docs.turso.tech/sdk/http/reference), one file per exported function;
 the signatures are declared in [deployment.toml](../../../deployment.toml).
 
 ## Prerequisites
-A database URL and a token with read and write permission are required:
+`DATABASE_URL` points at the database. In the cloud it is the app's `sql` integration. Locally
+`obelisknet-local sql --app app.toml` serves a file on `http://127.0.0.1:9198`; a Turso Cloud
+database also needs a token with read and write permission:
 ```sh
+export DATABASE_URL="https://[databaseName]-[organizationSlug].turso.io"
 export TURSO_TOKEN="..."
-export TURSO_LOCATION="https://[databaseName]-[organizationSlug].turso.io"
 ```
 
 ## Schema migrations
-The [migrations](./migrations/) use the format of [refinery](https://github.com/rust-db/refinery),
-which the [Rust implementation](../../../rust/activity/db/) embeds. Apply them before deploying:
-```sh
-just migrate
-```
-[migrate.mjs](./migrate/migrate.mjs) is a Node.js port of refinery's runner and shares its
-`refinery_schema_history` table, so either implementation can migrate the same database.
-Each migration runs in a single transaction together with its history row.
+The [migrations](./migrations/) use the format of [refinery](https://github.com/rust-db/refinery)
+and are declared in `app.toml` (`migrations = { dir = "..." }`). The cloud applies them before the
+app starts and `obelisknet-local sql` when it starts or a migration changes. Both keep refinery's
+`refinery_schema_history` table, so the [Rust implementation](../../../rust/activity/db/), which
+embeds the same files, can migrate the same database.
 
 To add a migration, create the next `V{version}__{name}.sql` file and bump the `params` of the
 Rust deployment's migration cron. Applied migrations must never be edited, as their checksums are verified.
@@ -28,9 +27,10 @@ Rust deployment's migration cron. Applied migrations must never be edited, as th
 `get-settings-json` reads the settings passed to the [LLM activity](../llm/): messages prepended to
 the user prompt and `max_tokens`. The workflow fills in the first model the LLM endpoint offers
 (`<LLM_BASE_URL>/models`) and its API, replacing any `model` or `api` in the settings. The
-`V3__default_llm_settings` migration stores a basic prompt. To change it:
-```sh
-turso db shell stargazers "UPDATE llm SET settings = json_set(settings, '$.max_tokens', 300) WHERE id = 1"
+`V3__default_llm_settings` migration stores a basic prompt. To change it, run a statement such as
+the following in the Studio (`/studio/` of the SQL service) or with [curl](#ad-hoc-querying-using-curl):
+```sql
+UPDATE llm SET settings = json_set(settings, '$.max_tokens', 300) WHERE id = 1
 ```
 
 ## Running the activities
@@ -47,8 +47,7 @@ obelisk execution submit --follow stargazers:db/user.list-stargazers '[5, null, 
 
 ### Ad-hoc querying using curl
 ```sh
-curl -X POST "${TURSO_LOCATION}/v2/pipeline" \
--H "Authorization: Bearer ${TURSO_TOKEN}" \
+curl -X POST "${DATABASE_URL}/v2/pipeline" \
 -H "Content-Type: application/json" \
 -d '{
   "requests": [
@@ -56,10 +55,4 @@ curl -X POST "${TURSO_LOCATION}/v2/pipeline" \
     { "type": "close" }
   ]
 }'
-```
-
-## Testing
-The runner's tests are in [migrate/test](./migrate/test/):
-```sh
-just test-unit
 ```
