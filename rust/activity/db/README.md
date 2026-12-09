@@ -26,8 +26,8 @@ cargo nextest run
 Each integration test expects to be the sole writer to the database.
 
 ```sh
-export TEST_DATABASE_URL="..." # a Hrana server such as `obelisknet-local sql`
+export TEST_DATABASE_URL="..." # a Hrana server such as `obelisknet-local serve`
 cargo nextest run --test-threads=1 -- --ignored
 ```
 `just test-integration` runs all integration tests against a fresh database served by
-`obelisknet-local sql` and mocks instead.
+`obelisknet-local serve` and mocks instead.

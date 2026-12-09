@@ -1,34 +1,30 @@
 # LLM activity
 
-Activities calling an LLM endpoint, with signatures declared in [deployment.toml](../../../deployment.toml).
+Activities calling the LLM integration, with signatures declared in [deployment.toml](../../../deployment.toml).
 
 * `respond` sends the prompt over the API named by the settings' `api`, filled in by the workflow, and
   responds with the generated text:
   * `openai_chat` (default): OpenAI Chat Completions, `<LLM_BASE_URL>/chat/completions`.
   * `openai_responses`: OpenAI Responses, `<LLM_BASE_URL>/responses`, stateless (`store: false`) and streamed.
     System messages become `instructions`.
-  * `anthropic_messages`: Anthropic Messages, `<LLM_BASE_URL>/messages`. System messages become `system`,
-    the key is sent as both a bearer token and `x-api-key`.
+  * `anthropic_messages`: Anthropic Messages, `<LLM_BASE_URL>/messages`. System messages become `system`.
 * `list-models` returns the models from `<LLM_BASE_URL>/models` as `{id, apis}`. `apis` lists the APIs
-  the Obelisk Cloud LLM integration advertises in `obelisk_apis`, preferred first, and is empty for other
-  endpoints. A non-empty `LLM_API` replaces them for every model. The workflow uses the first model over
+  the integration advertises in `obelisk_apis`, preferred first. The workflow uses the first model over
   its first supported API, else `openai_chat`.
 
 ## Prerequisites
-In the cloud `LLM_BASE_URL` points to the LLM integration, which authenticates the requests,
-no key is needed.
-
-Locally set the endpoint, including its version path. For OpenAI, create an
-[OpenAI API key](https://platform.openai.com/api-keys) with the write permission for `/v1/chat/completions`:
+`LLM_BASE_URL` points to the LLM integration, which authenticates the requests, so the activities
+send no key. In the cloud it is the account's `llm` integration. Locally `just serve` runs
+`obelisknet-local serve`, whose integration on `http://127.0.0.1:9190/v1` fronts the endpoint
+named by `OBELISKNET_LLM_BASE_URL`, including its version path, with the key in
+`OBELISKNET_LLM_API_KEY`. For OpenAI, create an [OpenAI API key](https://platform.openai.com/api-keys)
+with the write permission for `/v1/chat/completions`:
 ```sh
-export LLM_BASE_URL="https://api.openai.com/v1"
-export LLM_API_KEY="..."
-# export LLM_API="..."      # the endpoint's API, when it does not advertise `obelisk_apis`
+export OBELISKNET_LLM_BASE_URL="https://api.openai.com/v1"
+export OBELISKNET_LLM_API_KEY="..."
 ```
-For example, to use Anthropic directly:
-```sh
-export LLM_BASE_URL="https://api.anthropic.com/v1" LLM_API="anthropic_messages" LLM_API_KEY="sk-ant-..."
-```
+`OBELISKNET_LLM_API_RULES` changes the APIs the integration advertises for each model, see
+`obelisknet-local serve --help`.
 
 ## Configuration
 The second argument of `respond` is `settings-json`, a JSON-encoded object with
@@ -50,8 +46,7 @@ obelisk execution submit --follow stargazers:llm/llm.respond \
 
 ### Ad-hoc query using curl
 ```sh
-curl -X POST "$LLM_BASE_URL/chat/completions" \
--H "Authorization: Bearer ${LLM_API_KEY}" \
+curl -X POST "http://127.0.0.1:9190/v1/chat/completions" \
 -H "Content-Type: application/json" \
 -d '{
     "messages": [

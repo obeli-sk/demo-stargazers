@@ -13,7 +13,6 @@ before(async () => {
     const [line] = await once(mock.stdout, 'data');
     const port = String(line).match(/127\.0\.0\.1:(\d+)/)[1];
     process.env.LLM_BASE_URL = `http://127.0.0.1:${port}/v1`;
-    process.env.LLM_API_KEY = 'mock';
 });
 
 after(() => mock.kill());
@@ -39,23 +38,15 @@ test('responses over a stream, system messages as instructions', async () => {
         'This is a mock responses response for testing, model mock-model. User asked about: hello (with instructions)');
 });
 
-test('anthropic messages, system messages as system, key as x-api-key', async () => {
+test('anthropic messages, system messages as system', async () => {
     assert.equal(await respond('hello', settings('anthropic_messages')),
-        'This is a mock messages response for testing, model mock-model. User asked about: hello (with system) (with x-api-key)');
+        'This is a mock messages response for testing, model mock-model. User asked about: hello (with system)');
 });
 
 test('unknown api', async () => {
     await assert.rejects(respond('hello', settings('future_api')), /Unsupported api 'future_api'/);
 });
 
-test('LLM_API replaces the advertised APIs', async () => {
-    process.env.LLM_API = 'anthropic_messages';
-    try {
-        assert.deepEqual((await listModels()).map((m) => m.apis), [['anthropic_messages'], ['anthropic_messages']]);
-        process.env.LLM_API = 'future_api';
-        await assert.rejects(listModels(), /LLM_API must be one of/);
-    } finally {
-        delete process.env.LLM_API;
-    }
+test('lists the advertised APIs', async () => {
     assert.deepEqual((await listModels())[0].apis, ['future_api', 'openai_responses', 'openai_chat']);
 });

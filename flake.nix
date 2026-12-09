@@ -16,7 +16,7 @@
         rust-overlay.follows = "rust-overlay";
       };
     };
-    # `obelisknet-local sql` serves the database in the e2e tests.
+    # `obelisknet-local serve` provides the database and the LLM integration locally and in tests.
     obelisknet-local = {
       url = "github:obeli-sk/obelisknet-local";
       inputs = {

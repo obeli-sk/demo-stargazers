@@ -133,19 +133,20 @@ Otherwise install the tools listed in the [Nix flake](./flake.nix); optionally
 [Cloudflared](https://github.com/cloudflare/cloudflared) for exposing the webhook endpoint.
 The exact versions used for development and testing are in [dev-deps.txt](./dev-deps.txt).
 
-Besides the webhook secret from the cloud setup, local runs need a database and the keys that the
-cloud integrations otherwise provide. `just serve` runs `obelisknet-local sql` from
+Besides the webhook secret from the cloud setup, local runs need what the cloud integrations
+otherwise provide. `just serve` runs `obelisknet-local serve` from
 [obelisknet-local](https://github.com/obeli-sk/obelisknet-local), in the Nix dev shell, which serves
-the database from a local file on `http://127.0.0.1:9198` and applies the migrations:
+the database from a local file on `http://127.0.0.1:9198`, applying the migrations, and the LLM
+integration on `http://127.0.0.1:9190/v1` in front of the endpoint you name:
 ```sh
 export GITHUB_TOKEN_STARGAZERS="..."  # see the GitHub activity README
-export LLM_BASE_URL="https://api.openai.com/v1"  # including the version path, as OpenAI SDKs expect
-export LLM_API_KEY="..."              # OpenAI API key
+export OBELISKNET_LLM_BASE_URL="https://api.openai.com/v1"  # including the version path, as OpenAI SDKs expect
+export OBELISKNET_LLM_API_KEY="..."   # OpenAI API key
 ```
-Optionally set `LLM_API` (`openai_chat`, `openai_responses` or `anthropic_messages`) when
-the endpoint does not advertise its APIs as the Obelisk LLM integration does, and `GITHUB_API_BASE_URL` (default
-`https://api.github.com`). Both base URLs may include a path; the outbound HTTP rules allow only
-`<base>/chat/completions`, `<base>/responses`, `<base>/messages`, `<base>/models` and `<base>/graphql`.
+Optionally set `GITHUB_API_BASE_URL` (default `https://api.github.com`). Both base URLs may include
+a path; the outbound HTTP rules allow only `<base>/chat/completions`, `<base>/responses`,
+`<base>/messages`, `<base>/models` and `<base>/graphql`. To use services of your own instead, set
+`LOCAL_INTEGRATIONS=false` with `DATABASE_URL` and `LLM_BASE_URL`.
 
 Each component directory describes its prerequisites: [database](./src/activity/db/README.md),
 [GitHub](./src/activity/github/README.md), [LLM](./src/activity/llm/README.md), [webhook](./src/webhook/README.md).
@@ -167,7 +168,7 @@ Obelisk <version> is ready
 ```
 
 `--dev` prints the API startup token; clients such as the CLI send it via `OBELISK_API_TOKEN`.
-Unless `LOCAL_SQL=false`, the database can be browsed and edited in the Studio at
+Unless `LOCAL_INTEGRATIONS=false`, the database can be browsed and edited in the Studio at
 http://127.0.0.1:9198/studio/ .
 The workflow can be started using the Web UI.
 The webhook endpoint can be triggered using `curl` or by setting up the webhook
@@ -177,5 +178,5 @@ on how to set up GitHub and a https tunnel to the local instance.
 ### Testing
 ```sh
 just test-unit   # LLM activity tests
-just test-e2e    # webhook to database, against real GitHub, `obelisknet-local sql` and a mocked LLM
+just test-e2e    # webhook to database, against real GitHub, `obelisknet-local serve` and a mocked LLM
 ```

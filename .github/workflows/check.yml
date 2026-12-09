@@ -102,7 +102,7 @@ jobs:
       - name: Unit tests
         run: nix develop .. --command just test-unit
 
-      # Activities run in wasmtime against local mocks and `obelisknet-local sql`.
+      # Activities run in wasmtime against local mocks and `obelisknet-local serve`.
       - name: Integration tests
         run: nix develop .. --command just test-integration
 

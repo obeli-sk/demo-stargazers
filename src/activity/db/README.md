@@ -7,12 +7,12 @@ the signatures are declared in [deployment.toml](../../../deployment.toml).
 
 ## Prerequisites
 `DATABASE_URL` points at the database. In the cloud it is the app's `sql` integration. Locally
-`just serve` runs `obelisknet-local sql`, which serves a file on `http://127.0.0.1:9198`.
+`just serve` runs `obelisknet-local serve`, which serves a file on `http://127.0.0.1:9198`.
 
 ## Schema migrations
 The [migrations](../../../migrations/) use the format of [refinery](https://github.com/rust-db/refinery)
 and are declared in `app.toml` (`migrations = { dir = "..." }`). The cloud applies them before the
-app starts and `obelisknet-local sql` when it starts or a migration changes. Both the JavaScript and
+app starts and `obelisknet-local serve` when it starts or a migration changes. Both the JavaScript and
 the [Rust implementation](../../../rust/activity/db/) rely on that and carry no migrations of their own.
 
 To add a migration, create the next `V{version}__{name}.sql` file. Applied migrations must never be
@@ -20,7 +20,7 @@ edited, as their checksums are verified.
 
 ## LLM settings
 `get-settings-json` reads the settings passed to the [LLM activity](../llm/): messages prepended to
-the user prompt and `max_tokens`. The workflow fills in the first model the LLM endpoint offers
+the user prompt and `max_tokens`. The workflow fills in the first model the LLM integration offers
 (`<LLM_BASE_URL>/models`) and its API, replacing any `model` or `api` in the settings. The
 `V3__default_llm_settings` migration stores a basic prompt. To change it, run a statement such as
 the following in the Studio (`/studio/` of the SQL service) or with [curl](#ad-hoc-querying-using-curl):

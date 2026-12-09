@@ -16,6 +16,6 @@ obelisk execution submit --follow stargazers:llm/llm.respond '["Tell me about Ru
 
 ## Integration testing
 ```sh
-export TEST_LLM_API_KEY=...
+export TEST_LLM_BASE_URL=http://127.0.0.1:9190/v1  # the LLM integration of `just serve`
 cargo nextest run -- --ignored
 ```

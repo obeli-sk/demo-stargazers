@@ -13,8 +13,6 @@ env_vars = [{key="LLM_BASE_URL", value="${LLM_BASE_URL}"}]
 url_prefix = "${LLM_BASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/(chat/completions|responses|messages)$"
-secrets = [{ name = "LLM_API_KEY", optional = true }]
-replace_in = ["headers"]
 
 [[activity_js]]
 name = "llm_list_models"
@@ -25,14 +23,11 @@ return_type = "result<list<record { id: string, apis: list<string> }>, string>"
 exec.lock_expiry.seconds = 5
 env_vars = [
   {key="LLM_BASE_URL", value="${LLM_BASE_URL}"},
-  {key="LLM_API", value="${LLM_API:-}"},
 ]
 [[activity_js.allowed_host]]
 url_prefix = "${LLM_BASE_URL}"
 methods = ["GET"]
 url_regex_suffix = "/models$"
-secrets = [{ name = "LLM_API_KEY", optional = true }]
-replace_in = ["headers"]
 
 [[activity_js]]
 name = "github_account_info"

@@ -7,9 +7,7 @@ use wstd::{
     runtime::block_on,
 };
 
-const ENV_LLM_API_KEY: &str = "LLM_API_KEY";
 const ENV_LLM_BASE_URL: &str = "LLM_BASE_URL";
-const ENV_LLM_API: &str = "LLM_API";
 
 mod generated {
     #![allow(clippy::empty_line_after_outer_attr)]
@@ -127,34 +125,8 @@ fn base_url() -> Result<String, String> {
         .ok_or_else(|| format!("{ENV_LLM_BASE_URL} is not defined"))
 }
 
-fn request_builder() -> wstd::http::request::Builder {
-    // The cloud LLM integration authenticates requests itself, so the key is optional.
-    match env::var(ENV_LLM_API_KEY) {
-        Ok(api_key) => Request::builder().header("Authorization", format!("Bearer {api_key}")),
-        Err(_) => Request::builder(),
-    }
-}
-
-/// A non-empty LLM_API replaces the advertised APIs of every model.
-fn configured_api() -> Result<Option<String>, String> {
-    let Some(api) = env::var(ENV_LLM_API).ok().filter(|api| !api.is_empty()) else {
-        return Ok(None);
-    };
-    serde_json::from_value::<Api>(serde_json::Value::String(api.clone())).map_err(|_| {
-        format!("{ENV_LLM_API} must be one of openai_chat, openai_responses, anthropic_messages, got '{api}'")
-    })?;
-    Ok(Some(api))
-}
-
 async fn list_models() -> Result<Vec<llm::Model>, String> {
-    let api = configured_api()?;
-    let mut req = request_builder();
-    if api.as_deref() == Some("anthropic_messages") {
-        for (name, value) in anthropic_headers() {
-            req = req.header(name, value);
-        }
-    }
-    let req = req
+    let req = Request::builder()
         .method(Method::GET)
         .uri(format!("{}/models", base_url()?))
         .body(Body::empty())
@@ -176,18 +148,13 @@ async fn list_models() -> Result<Vec<llm::Model>, String> {
         .into_iter()
         .map(|model| llm::Model {
             id: model.id,
-            apis: api.clone().map_or(model.obelisk_apis, |api| vec![api]),
+            apis: model.obelisk_apis,
         })
         .collect())
 }
 
-/// Anthropic's own API authenticates with x-api-key, gateways with the bearer token.
 fn anthropic_headers() -> Vec<(&'static str, String)> {
-    let mut headers = vec![("anthropic-version", "2023-06-01".to_string())];
-    if let Ok(api_key) = env::var(ENV_LLM_API_KEY) {
-        headers.push(("x-api-key", api_key));
-    }
-    headers
+    vec![("anthropic-version", "2023-06-01".to_string())]
 }
 
 async fn post(
@@ -195,7 +162,7 @@ async fn post(
     headers: &[(&str, String)],
     body: serde_json::Value,
 ) -> Result<String, String> {
-    let mut builder = request_builder()
+    let mut builder = Request::builder()
         .header("Content-Type", "application/json")
         .method(Method::POST)
         .uri(format!("{}{path}", base_url()?));
@@ -371,18 +338,15 @@ impl Guest for Component {
 #[cfg(test)]
 mod tests {
     use crate::Component;
+    use crate::ENV_LLM_BASE_URL;
     use crate::generated::exports::stargazers::llm::llm::Guest;
     use crate::{Api, Message, Role, Settings};
-    use crate::{ENV_LLM_API_KEY, ENV_LLM_BASE_URL};
 
     fn set_up() {
-        let test_token = std::env::var(format!("TEST_{ENV_LLM_API_KEY}")).unwrap_or_else(|_| {
-            panic!("TEST_{ENV_LLM_API_KEY} must be set as an environment variable")
+        let base_url = std::env::var(format!("TEST_{ENV_LLM_BASE_URL}")).unwrap_or_else(|_| {
+            panic!("TEST_{ENV_LLM_BASE_URL} must be set as an environment variable")
         });
-        unsafe { std::env::set_var(ENV_LLM_API_KEY, test_token) };
-        if let Ok(base_url) = std::env::var(format!("TEST_{ENV_LLM_BASE_URL}")) {
-            unsafe { std::env::set_var(ENV_LLM_BASE_URL, base_url) };
-        }
+        unsafe { std::env::set_var(ENV_LLM_BASE_URL, base_url) };
     }
 
     #[test]

@@ -2,19 +2,19 @@ app_name = "demo_stargazers"
 public_http_servers = ["external"]
 
 # In the cloud, LLM and GitHub requests go through the account's integration proxies, which
-# authenticate them; locally they go to LLM_BASE_URL and api.github.com with the optional secrets.
+# authenticate them. Locally `obelisknet-local serve` provides the LLM integration (and the
+# database), and GitHub requests go to api.github.com with the optional token.
 [cloud.integrations]
 llm = { type = "llm", env = "LLM_BASE_URL" }
 github = { type = "github", env = "GITHUB_API_BASE_URL" }
 
-# The app's own database in the cloud, migrated before the app starts. Locally `obelisknet-local sql`.
+# The app's own database in the cloud, migrated before the app starts. Locally `obelisknet-local serve`.
 [cloud.integrations.db]
 type = "sql"
 env = "DATABASE_URL"
 migrations = { dir = "migrations" }
 
 [secrets]
-LLM_API_KEY = { optional = true }
 GITHUB_TOKEN_STARGAZERS = { optional = true }
 
 [secrets.GITHUB_WEBHOOK_SECRET]
@@ -25,7 +25,6 @@ webhook = "sha256:9ea0b56bdc52aeddfdb2f2d161ec9c87d55770692accb3e8a98506bd003a52
 [public_env]
 GITHUB_API_BASE_URL = { optional = true }
 GITHUB_WEBHOOK_INSECURE = { optional = true }
-LLM_API = { optional = true }
 LLM_BASE_URL = {}
 DATABASE_URL = {}
 
@@ -33,15 +32,11 @@ DATABASE_URL = {}
 url_prefix = "${LLM_BASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/(chat/completions|responses|messages)$"
-secrets = [{ name = "LLM_API_KEY", optional = true }]
-replace_in = ["headers"]
 
 [[outbound_http.allowed_host]]
 url_prefix = "${LLM_BASE_URL}"
 methods = ["GET"]
 url_regex_suffix = "/models$"
-secrets = [{ name = "LLM_API_KEY", optional = true }]
-replace_in = ["headers"]
 
 [[outbound_http.allowed_host]]
 url_prefix = "${GITHUB_API_BASE_URL:-https://api.github.com}"

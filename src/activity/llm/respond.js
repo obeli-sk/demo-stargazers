@@ -1,6 +1,6 @@
 // JavaScript implementation of stargazers:llm/llm.respond
 // Speaks the API named by `settings.api`: `openai_chat` (default), `openai_responses` or `anthropic_messages`.
-export const APIS = ['openai_chat', 'openai_responses', 'anthropic_messages'];
+const APIS = ['openai_chat', 'openai_responses', 'anthropic_messages'];
 const DEFAULT_MAX_TOKENS = 1024;
 
 export default async function respond(userPrompt, settingsString) {
@@ -98,10 +98,8 @@ async function anthropicMessages(settings, messages) {
     throw 'No text content in the LLM response.';
 }
 
-// Anthropic's own API authenticates with x-api-key, gateways with the bearer token.
-export function anthropicHeaders() {
-    const apiKey = process.env['LLM_API_KEY'];
-    return { 'anthropic-version': '2023-06-01', ...(apiKey ? { 'x-api-key': apiKey } : {}) };
+function anthropicHeaders() {
+    return { 'anthropic-version': '2023-06-01' };
 }
 
 function systemText(messages) {
@@ -113,7 +111,7 @@ async function post(path, extraHeaders, body) {
     try {
         response = await fetch(`${baseUrlFromEnv()}${path}`, {
             method: 'POST',
-            headers: { ...authHeaders(), 'Content-Type': 'application/json', ...extraHeaders },
+            headers: { 'Content-Type': 'application/json', ...extraHeaders },
             body: JSON.stringify(body),
         });
     } catch (e) {
@@ -130,10 +128,4 @@ export function baseUrlFromEnv() {
     const value = process.env['LLM_BASE_URL'];
     if (!value) throw 'LLM_BASE_URL is not defined';
     return value.replace(/\/+$/, '');
-}
-
-// The cloud LLM integration authenticates requests itself, so the key is optional.
-export function authHeaders() {
-    const apiKey = process.env['LLM_API_KEY'];
-    return apiKey ? { 'Authorization': `Bearer ${apiKey}` } : {};
 }

@@ -9,10 +9,10 @@
 # GitHub is exercised against the real service, so the following must be set
 # in the environment:
 #   GITHUB_TOKEN_STARGAZERS, TEST_GITHUB_LOGIN
-# The database is a fresh file served by `obelisknet-local sql`, the cloud's SQL service, which
-# applies the migrations declared in app.toml. OBELISKNET_LOCAL overrides the binary.
-# The LLM is the only paid dependency, so it is always mocked. The workflow uses the mock's
-# first model over its first supported API, the Responses API.
+# `obelisknet-local serve` provides the integrations as in the cloud: a fresh database, migrated
+# as declared in app.toml, and the LLM integration. OBELISKNET_LOCAL overrides the binary.
+# The LLM is the only paid dependency, so the integration always fronts a mock. The workflow uses
+# the first listed model over its first supported API, by the rules below the Responses API.
 
 set -exo pipefail
 cd "$(dirname "$0")/.."
@@ -23,7 +23,7 @@ STAR_REPO="someghrepo"
 MOCK_OPENAI_PORT=18080
 MOCK_OPENAI_PID=""
 SQL_PORT=18081
-SQL_PID=""
+LLM_PORT=18083
 SQL_DIR="$(mktemp -d)"
 PID=""
 APP_TOML="$(mktemp)"
@@ -44,15 +44,22 @@ for var in GITHUB_TOKEN_STARGAZERS TEST_GITHUB_LOGIN; do
     fi
 done
 
+# The integrations listen on their own ports, so a dev `just serve` can keep running.
+unset LOCAL_INTEGRATIONS OBELISKNET_LLM_API_KEY OBELISKNET_LLM_DEFAULT_MODEL
+export OBELISKNET_SQL_LISTEN="127.0.0.1:$SQL_PORT" OBELISKNET_SQL_DB="$SQL_DIR/app.sqlite"
+export OBELISKNET_LLM_LISTEN="127.0.0.1:$LLM_PORT"
 # The LLM is the only paid service, so always point it at the local mock.
-export LLM_API_KEY="mock-api-key-for-testing"
-export LLM_BASE_URL="http://127.0.0.1:$MOCK_OPENAI_PORT/v1"
-export DATABASE_URL="http://127.0.0.1:$SQL_PORT"
+export OBELISKNET_LLM_BASE_URL="http://127.0.0.1:$MOCK_OPENAI_PORT/v1"
+export OBELISKNET_LLM_API_RULES='[{"api":"openai_responses","pattern":"^mock-model$"},{"api":"openai_chat","pattern":".*"}]'
+# Set by with-integrations.sh too; `server verify` needs them first.
+export DATABASE_URL="http://$OBELISKNET_SQL_LISTEN"
+export LLM_BASE_URL="http://$OBELISKNET_LLM_LISTEN/v1"
 
 cleanup() {
     if [[ -n "$PID" ]]; then
-        echo "Sending SIGINT to obelisk process $PID..."
-        kill -SIGINT "$PID" 2>/dev/null || true
+        # SIGTERM, as a background job ignores SIGINT; with-integrations.sh stops Obelisk and the integrations.
+        echo "Sending SIGTERM to process $PID..."
+        kill -TERM "$PID" 2>/dev/null || true
     fi
 
     # Wait up to 5 seconds for the process to exit
@@ -69,10 +76,6 @@ cleanup() {
     if [[ -n "$MOCK_OPENAI_PID" ]]; then
         kill "$MOCK_OPENAI_PID" 2>/dev/null || true
     fi
-    if [[ -n "$SQL_PID" ]]; then
-        kill "$SQL_PID" 2>/dev/null || true
-        wait "$SQL_PID" 2>/dev/null || true
-    fi
 
     rm -f "$APP_TOML"
     rm -rf "$SQL_DIR" "$OBELISK_DIR"
@@ -84,21 +87,9 @@ python3 ./scripts/mock-openai-server.py "$MOCK_OPENAI_PORT" &
 MOCK_OPENAI_PID=$!
 
 SECONDS=0
-until curl -sf -X POST "$LLM_BASE_URL/chat/completions" -d '{}' >/dev/null; do
+until curl -sf -X POST "$OBELISKNET_LLM_BASE_URL/chat/completions" -d '{}' >/dev/null; do
     if [[ $SECONDS -ge 5 ]]; then
         echo "Mock OpenAI server failed to start"
-        exit 1
-    fi
-    sleep 0.5
-done
-
-"${OBELISKNET_LOCAL:-obelisknet-local}" sql --app ./app.toml --listen "127.0.0.1:$SQL_PORT" --db "$SQL_DIR/app.sqlite" &
-SQL_PID=$!
-SECONDS=0
-until curl -sf -X POST "$DATABASE_URL/v2/pipeline" -H 'Content-Type: application/json' \
-    -d '{"requests":[{"type":"execute","stmt":{"sql":"SELECT count(*) FROM users"}}]}' >/dev/null; do
-    if [[ $SECONDS -ge 10 ]]; then
-        echo "SQL service failed to start"
         exit 1
     fi
     sleep 0.5
@@ -108,7 +99,8 @@ done
 obelisk generate app-name --update-app-config "$APP_TOML" >/dev/null
 # Approve this build's exposure digests in the temporary app policy.
 obelisk server verify --skip-db --fix --server-config "$SERVER_TOML" --app-config "$APP_TOML" --deployment "$DEPLOYMENT_TOML"
-obelisk server run --server-config "$SERVER_TOML" --app-config "$APP_TOML" --deployment "$DEPLOYMENT_TOML" &
+APP_CONFIG=./app.toml ./scripts/with-integrations.sh \
+    obelisk server run --server-config "$SERVER_TOML" --app-config "$APP_TOML" --deployment "$DEPLOYMENT_TOML" &
 PID=$!
 
 # Wait for obelisk to start responding

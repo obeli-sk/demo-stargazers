@@ -93,8 +93,6 @@ class MockOpenAIHandler(BaseHTTPRequestHandler):
             text = mock_reply("messages", request_data, request_data.get("messages", []))
             if request_data.get("system"):
                 text += " (with system)"
-            if self.headers.get("x-api-key"):
-                text += " (with x-api-key)"
             self.send_json({
                 "id": "msg_mock",
                 "type": "message",

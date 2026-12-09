@@ -8,7 +8,7 @@ From this directory:
 just build              # needs the rustup toolchain from rust-toolchain.toml, provided by the Nix flake
 just serve              # builds, approves the webhook's secret exposure and runs Obelisk
 just test-unit
-just test-integration   # against local mocks and `obelisknet-local sql`
+just test-integration   # against local mocks and `obelisknet-local serve`
 just test-e2e
 ```
 After changing the WIT, regenerate the extension packages with `./scripts/obelisk-generate-wit-extensions.sh`.

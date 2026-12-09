@@ -6,9 +6,9 @@ build:
 	(cd webhook && env -u CARGO_TARGET_DIR cargo build --release)
 	(cd workflow && env -u CARGO_TARGET_DIR cargo build --release)
 
-# The database's migrations are next to ../app.toml, not its copy.
+# obelisknet-local reads ../app.toml, next to the database's migrations, not its copy.
 serve: build verify-fix-webhook-hash
-	../scripts/serve.sh target/app.toml deployment.toml ../app.toml
+	../scripts/with-integrations.sh obelisk server run --dev --app-config target/app.toml --deployment deployment.toml
 
 clippy:
 	cargo fmt
