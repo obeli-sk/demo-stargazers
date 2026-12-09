@@ -1,4 +1,4 @@
-package stargazers:db-turso;
+package stargazers:db-hrana;
 
 world any {
     include stargazers:db/exports;

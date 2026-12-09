@@ -1,20 +1,19 @@
+mod hrana;
 mod migrate;
 mod split;
-mod turso;
 
 use generated::export;
 use generated::exports::stargazers::db::llm::Guest as LlmGuest;
 use generated::exports::stargazers::db::migration::Guest as MigrationGuest;
 use generated::exports::stargazers::db::user::Guest as UserGuest;
 use generated::exports::stargazers::db::user::{Ordering, Stargazer};
+use hrana::request::Stmt;
+use hrana::response::{QueryResult, first_value};
+use hrana::{HranaClient, HranaValue};
 use humantime::format_rfc3339_millis;
 use std::time::SystemTime;
-use turso::request::Stmt;
-use turso::response::{QueryResult, first_value};
-use turso::{TursoClient, TursoValue};
 use wstd::runtime::block_on;
 
-pub const ENV_TURSO_TOKEN: &str = "TURSO_TOKEN";
 pub const ENV_DATABASE_URL: &str = "DATABASE_URL";
 
 // `:now`, or 1ms after the latest `updated_at` when not later, so `ORDER BY updated_at` has no ties.
@@ -30,7 +29,7 @@ struct Component;
 export!(Component with_types_in generated);
 
 fn transaction(statements: Vec<Stmt>) -> Result<Vec<QueryResult>, String> {
-    block_on(async move { TursoClient::new()?.transaction(statements).await })
+    block_on(async move { HranaClient::new()?.transaction(statements).await })
         .map_err(|err| err.to_string())
 }
 
@@ -44,7 +43,7 @@ impl LlmGuest for Component {
     fn get_settings_json() -> Result<String, String> {
         let resp = transaction(vec![Stmt::new("SELECT settings FROM llm WHERE id = 1")])?;
         let resp = resp.into_iter().next().ok_or("missing result")?;
-        if let TursoValue::Text { value: first_value } = first_value(resp)? {
+        if let HranaValue::Text { value: first_value } = first_value(resp)? {
             Ok(first_value)
         } else {
             Err("No text value in the first cell".to_string())
@@ -75,8 +74,8 @@ fn parse_user_description_and_star_status(
     };
     // Check if the user already starred the repo
     let already_starred = match first_value(star)? {
-        TursoValue::Integer { .. } => true,
-        TursoValue::Null => false,
+        HranaValue::Integer { .. } => true,
+        HranaValue::Null => false,
         other => {
             return Err(format!(
                 "unexpected data type, expected Integer or Null, got {other:?}"
@@ -85,8 +84,8 @@ fn parse_user_description_and_star_status(
     };
     // Get the user's description
     let description = match first_value(description)? {
-        TursoValue::Text { value } => Some(value),
-        TursoValue::Null => None,
+        HranaValue::Text { value } => Some(value),
+        HranaValue::Null => None,
         other => {
             return Err(format!(
                 "unexpected data type, expected Text or Null, got {other:?}"
@@ -199,8 +198,8 @@ fn process_resp_list_stargazers(resp: Vec<QueryResult>) -> Result<Vec<Stargazer>
         .into_iter()
         .map(|mut row| {
             let mut values = row.0.drain(..).map(|value| match value {
-                TursoValue::Text { value } => Ok(Some(value.clone())),
-                TursoValue::Null => Ok(None),
+                HranaValue::Text { value } => Ok(Some(value.clone())),
+                HranaValue::Null => Ok(None),
                 other => Err(format!("unexpected type of {other:?}")),
             });
 
@@ -226,11 +225,11 @@ fn process_resp_list_stargazers(resp: Vec<QueryResult>) -> Result<Vec<Stargazer>
 mod tests {
     use crate::{
         generated::exports::stargazers::db::user::Stargazer,
-        process_resp_list_stargazers,
-        turso::{
-            TursoValue,
+        hrana::{
+            HranaValue,
             response::{QueryResult, first_value},
         },
+        process_resp_list_stargazers,
     };
 
     #[test]
@@ -262,7 +261,7 @@ mod tests {
 ]"#,
         )
         .unwrap();
-        let TursoValue::Text {
+        let HranaValue::Text {
             value: settings_json,
         } = first_value(resp.into_iter().next().unwrap()).unwrap()
         else {
@@ -474,18 +473,15 @@ mod tests {
         use wstd::runtime::block_on;
 
         use crate::{
-            Component, ENV_DATABASE_URL, ENV_TURSO_TOKEN,
+            Component, ENV_DATABASE_URL,
             generated::exports::stargazers::db::llm::Guest as _,
             generated::exports::stargazers::db::migration::Guest as _,
             generated::exports::stargazers::db::user::{Guest as _, Ordering, Stargazer},
+            hrana::{HranaClient, HranaValue, request::Stmt, response::QueryResult},
             migrate::latest_version,
-            turso::{TursoClient, TursoValue, request::Stmt, response::QueryResult},
         };
 
         fn set_up() {
-            if let Ok(test_token) = std::env::var(format!("TEST_{ENV_TURSO_TOKEN}")) {
-                unsafe { std::env::set_var(ENV_TURSO_TOKEN, test_token) };
-            }
             let test_url = std::env::var(format!("TEST_{ENV_DATABASE_URL}")).unwrap_or_else(|_| {
                 panic!("TEST_{ENV_DATABASE_URL} must be set as an environment variable")
             });
@@ -510,7 +506,7 @@ mod tests {
 
         async fn delete_from(table: &str) {
             println!("DELETE FROM {table}");
-            TursoClient::new()
+            HranaClient::new()
                 .unwrap()
                 .transaction(vec![Stmt::new(format!("DELETE FROM {table}"))])
                 .await
@@ -536,7 +532,7 @@ mod tests {
         async fn select(table: &str, params: &[&str]) -> Vec<Vec<Option<String>>> {
             let sql = format!("SELECT {} FROM {table}", params.join(","));
             println!("{sql}");
-            let resp = TursoClient::new()
+            let resp = HranaClient::new()
                 .unwrap()
                 .transaction(vec![Stmt::new(sql)])
                 .await
@@ -549,8 +545,8 @@ mod tests {
                     row.0
                         .into_iter()
                         .map(|cell| match cell {
-                            TursoValue::Text { value } => Some(value),
-                            TursoValue::Null => None,
+                            HranaValue::Text { value } => Some(value),
+                            HranaValue::Null => None,
                             other => panic!("wrong data type {other:?}"),
                         })
                         .collect::<Vec<_>>()
@@ -569,7 +565,7 @@ mod tests {
             });
             // Create the row
             block_on(async move {
-                TursoClient::new()
+                HranaClient::new()
                     .unwrap()
                     .transaction(vec![
                         Stmt::new(format!(

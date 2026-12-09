@@ -1,9 +1,9 @@
 //! Schema migrations driven by refinery's async runner.
 //! Each migration and its history row are applied in one non-interactive transaction.
 
+use crate::hrana::request::Stmt;
+use crate::hrana::{HranaClient, HranaValue};
 use crate::split::split_statements;
-use crate::turso::request::Stmt;
-use crate::turso::{TursoClient, TursoValue};
 use refinery::Migration;
 use refinery_core::traits::r#async::{AsyncMigrate, AsyncQuery, AsyncTransaction};
 use std::io;
@@ -14,7 +14,7 @@ mod embedded {
     refinery::embed_migrations!("../../../src/activity/db/migrations");
 }
 
-struct Connection(TursoClient);
+struct Connection(HranaClient);
 
 impl AsyncTransaction for Connection {
     type Error = io::Error;
@@ -54,13 +54,13 @@ impl AsyncQuery<Vec<Migration>> for Connection {
 impl AsyncMigrate for Connection {}
 
 // Parses a `version, name, applied_on, checksum` row of the history table.
-fn parse_applied(row: Vec<TursoValue>) -> Result<Migration, String> {
-    let Ok([version, name, applied_on, checksum]) = <[TursoValue; 4]>::try_from(row) else {
+fn parse_applied(row: Vec<HranaValue>) -> Result<Migration, String> {
+    let Ok([version, name, applied_on, checksum]) = <[HranaValue; 4]>::try_from(row) else {
         return Err("unexpected column count, expected 4".to_string());
     };
-    let text = |value: TursoValue| match value {
-        TursoValue::Text { value } | TursoValue::Integer { value } => Ok(value),
-        TursoValue::Null => Err("unexpected null in the history table".to_string()),
+    let text = |value: HranaValue| match value {
+        HranaValue::Text { value } | HranaValue::Integer { value } => Ok(value),
+        HranaValue::Null => Err("unexpected null in the history table".to_string()),
     };
     let parse_err = |err: &dyn std::fmt::Display| format!("invalid history row: {err}");
     Ok(Migration::applied(
@@ -86,7 +86,7 @@ pub async fn migrate(latest_version: u32) -> Result<Vec<u32>, anyhow::Error> {
         anyhow::bail!("latest migration is {latest_known:?}, expected {latest_version}");
     }
     let report = embedded::migrations::runner()
-        .run_async(&mut Connection(TursoClient::new()?))
+        .run_async(&mut Connection(HranaClient::new()?))
         .await?;
     Ok(report
         .applied_migrations()
@@ -98,7 +98,7 @@ pub async fn migrate(latest_version: u32) -> Result<Vec<u32>, anyhow::Error> {
 #[cfg(test)]
 mod tests {
     use super::parse_applied;
-    use crate::turso::TursoValue;
+    use crate::hrana::HranaValue;
     use refinery::Migration;
 
     #[test]
@@ -110,11 +110,11 @@ mod tests {
 
     #[test]
     fn parse_applied_should_read_a_history_row() {
-        let text = |value: &str| TursoValue::Text {
+        let text = |value: &str| HranaValue::Text {
             value: value.to_string(),
         };
         let migration = parse_applied(vec![
-            TursoValue::Integer {
+            HranaValue::Integer {
                 value: "2".to_string(),
             },
             text("users_updated_at_index"),

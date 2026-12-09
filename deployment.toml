@@ -85,8 +85,6 @@ exec.lock_expiry.seconds = 5
 url_prefix = "${DATABASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/v2/pipeline$"
-secrets = [{ name = "TURSO_TOKEN", optional = true }]
-replace_in = ["headers"]
 
 [[activity_js]]
 name = "db_remove_star"
@@ -103,8 +101,6 @@ exec.lock_expiry.seconds = 5
 url_prefix = "${DATABASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/v2/pipeline$"
-secrets = [{ name = "TURSO_TOKEN", optional = true }]
-replace_in = ["headers"]
 
 [[activity_js]]
 name = "db_update_user_description"
@@ -121,8 +117,6 @@ exec.lock_expiry.seconds = 5
 url_prefix = "${DATABASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/v2/pipeline$"
-secrets = [{ name = "TURSO_TOKEN", optional = true }]
-replace_in = ["headers"]
 
 [[activity_js]]
 name = "db_list_stargazers"
@@ -140,8 +134,6 @@ exec.lock_expiry.seconds = 5
 url_prefix = "${DATABASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/v2/pipeline$"
-secrets = [{ name = "TURSO_TOKEN", optional = true }]
-replace_in = ["headers"]
 
 [[activity_js]]
 name = "db_get_settings_json"
@@ -155,8 +147,6 @@ exec.lock_expiry.seconds = 5
 url_prefix = "${DATABASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/v2/pipeline$"
-secrets = [{ name = "TURSO_TOKEN", optional = true }]
-replace_in = ["headers"]
 
 [[workflow_js]]
 name = "workflow_star_added"

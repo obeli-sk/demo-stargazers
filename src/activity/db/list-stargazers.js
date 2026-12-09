@@ -1,5 +1,5 @@
 // JavaScript implementation of stargazers:db/user.list-stargazers
-import { transaction, optionalText } from './turso.js';
+import { transaction, optionalText } from './hrana.js';
 
 export default async function list_stargazers(last, repo, ordering) {
     const order = ordering === 'descending' ? 'DESC' : '';

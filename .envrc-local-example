@@ -1,10 +1,6 @@
 use flake .
 
 # `just serve` runs `obelisknet-local sql` for the app's database on http://127.0.0.1:9198.
-# Or a Turso Cloud database, which also needs a token:
-# export LOCAL_SQL=false
-# export DATABASE_URL="https://[yourdb].turso.io"
-# export TURSO_TOKEN="..."
 
 export GITHUB_WEBHOOK_SECRET="..."
 # In the cloud, the integrations authenticate GitHub and LLM requests instead.
@@ -20,4 +16,3 @@ export TEST_GITHUB_TOKEN_STARGAZERS="..."
 export TEST_GITHUB_REPO="..."
 export TEST_LLM_API_KEY="..."
 export TEST_DATABASE_URL="..."
-# export TEST_TURSO_TOKEN="..." # Turso Cloud only

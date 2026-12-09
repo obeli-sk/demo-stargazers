@@ -1,5 +1,5 @@
 // JavaScript implementation of stargazers:db/llm.get-settings-json
-import { transaction, firstValue } from './turso.js';
+import { transaction, firstValue } from './hrana.js';
 
 export default async function get_settings_json() {
     const [result] = await transaction(['SELECT settings FROM llm WHERE id = 1']);

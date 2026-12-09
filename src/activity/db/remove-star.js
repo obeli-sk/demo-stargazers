@@ -1,5 +1,5 @@
 // JavaScript implementation of stargazers:db/user.remove-star
-import { transaction } from './turso.js';
+import { transaction } from './hrana.js';
 
 export default async function remove_star(login, repo) {
     await transaction(

@@ -1,11 +1,9 @@
-// Shared libSQL Hrana over HTTP client for the database activities, at DATABASE_URL.
+// Shared Hrana over HTTP client for the database activities, at DATABASE_URL.
 
 // Runs the statements atomically in one stateless request and returns each statement's result.
 // Several statements run in an immediate transaction, each one only if the previous succeeded.
 // Each statement is `[sql, namedArgs]`; string args are sent as text.
 export async function transaction(...statements) {
-    // Only Turso Cloud needs the token; the cloud's own database and local servers do not.
-    const token = process.env.TURSO_TOKEN;
     const location = process.env.DATABASE_URL;
     if (!location) throw 'DATABASE_URL must be set as an environment variable';
     const ok = (step) => ({ type: 'ok', step });
@@ -26,14 +24,9 @@ export async function transaction(...statements) {
         steps.push({ condition: { type: 'not', cond: ok(steps.length - 1) }, stmt: { sql: 'ROLLBACK' } });
     }
     const body = JSON.stringify({ requests: [{ type: 'batch', batch: { steps } }, { type: 'close' }] });
-    // Turso rejects chunked request bodies.
     const response = await fetch(`${location}/v2/pipeline`, {
         method: 'POST',
-        headers: {
-            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-            'Content-Type': 'application/json',
-            'Content-Length': String(new TextEncoder().encode(body).length),
-        },
+        headers: { 'Content-Type': 'application/json' },
         body,
     });
     const text = await response.text();
