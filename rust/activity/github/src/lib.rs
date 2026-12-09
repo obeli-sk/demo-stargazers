@@ -103,7 +103,24 @@ impl Guest for Component {
                 .expect("`UserArguments` must be serializable"),
         };
         let resp: GraphQlResponse<serde_json::Value> = block_on(send_query(query))?;
-        if let Some(data) = resp.data {
+        if let Some(mut data) = resp.data {
+            // backcompat: 0.1.0 account-info returns counts under stargazers.totalCount.
+            if let Some(nodes) = data
+                .pointer_mut("/user/topRepositories/nodes")
+                .and_then(serde_json::Value::as_array_mut)
+            {
+                for repo in nodes
+                    .iter_mut()
+                    .filter_map(serde_json::Value::as_object_mut)
+                {
+                    if let Some(count) = repo.remove("stargazerCount") {
+                        repo.insert(
+                            "stargazers".into(),
+                            serde_json::json!({ "totalCount": count }),
+                        );
+                    }
+                }
+            }
             Ok(data.to_string())
         } else {
             Err(format!("data part is missing, errors: {:?}", resp.errors))
@@ -152,9 +169,7 @@ query UserInfoQuery($login: String!) {
                 name
               }
             }
-            stargazers {
-              totalCount
-            }
+            stargazerCount
           }
         }
       }
@@ -192,9 +207,14 @@ mod tests {
         set_up();
         let username =
             std::env::var("TEST_GITHUB_LOGIN").expect("`TEST_GITHUB_LOGIN` envvar must be set");
-        let res = Component::account_info(username);
-        let res = res.unwrap();
-        println!("{res}");
+        let response = Component::account_info(username.clone()).unwrap();
+        let data: serde_json::Value = serde_json::from_str(&response).unwrap();
+        assert_eq!(data["user"]["login"], username);
+        let nodes = data["user"]["topRepositories"]["nodes"].as_array().unwrap();
+        for repository in nodes.iter().filter(|node| !node.is_null()) {
+            assert!(repository["stargazers"]["totalCount"].is_u64());
+            assert!(repository.get("stargazerCount").is_none());
+        }
     }
 
     #[test]

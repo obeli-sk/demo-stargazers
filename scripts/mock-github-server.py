@@ -45,7 +45,9 @@ class MockGitHubHandler(BaseHTTPRequestHandler):
                     "user": {
                         "login": login,
                         "organizations": {"nodes": []},
-                        "topRepositories": {"nodes": []},
+                        "topRepositories": {
+                            "nodes": [{"name": "example", "stargazerCount": 0}, None],
+                        },
                     }
                 }
             }
