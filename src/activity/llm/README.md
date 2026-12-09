@@ -16,14 +16,14 @@ Activities calling the LLM integration, with signatures declared in [deployment.
 `LLM_BASE_URL` points to the LLM integration, which authenticates the requests, so the activities
 send no key. In the cloud it is the account's `llm` integration. Locally `just serve` runs
 `obelisknet-local serve`, whose integration on `http://127.0.0.1:9190/v1` fronts the endpoint
-named by `OBELISKNET_LLM_BASE_URL`, including its version path, with the key in
-`OBELISKNET_LLM_API_KEY`. For OpenAI, create an [OpenAI API key](https://platform.openai.com/api-keys)
+named by `OBELISKNET_LOCAL_LLM_BASE_URL`, including its version path, with the key in
+`OBELISKNET_LOCAL_LLM_API_KEY`. For OpenAI, create an [OpenAI API key](https://platform.openai.com/api-keys)
 with the write permission for `/v1/chat/completions`:
 ```sh
-export OBELISKNET_LLM_BASE_URL="https://api.openai.com/v1"
-export OBELISKNET_LLM_API_KEY="..."
+export OBELISKNET_LOCAL_LLM_BASE_URL="https://api.openai.com/v1"
+export OBELISKNET_LOCAL_LLM_API_KEY="..."
 ```
-`OBELISKNET_LLM_API_RULES` changes the APIs the integration advertises for each model, see
+`OBELISKNET_LOCAL_LLM_API_RULES` changes the APIs the integration advertises for each model, see
 `obelisknet-local serve --help`.
 
 ## Configuration

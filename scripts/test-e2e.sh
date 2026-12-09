@@ -45,15 +45,15 @@ for var in GITHUB_TOKEN_STARGAZERS TEST_GITHUB_LOGIN; do
 done
 
 # The integrations listen on their own ports, so a dev `just serve` can keep running.
-unset LOCAL_INTEGRATIONS OBELISKNET_LLM_API_KEY OBELISKNET_LLM_DEFAULT_MODEL
-export OBELISKNET_SQL_LISTEN="127.0.0.1:$SQL_PORT" OBELISKNET_SQL_DB="$SQL_DIR/app.sqlite"
-export OBELISKNET_LLM_LISTEN="127.0.0.1:$LLM_PORT"
+unset LOCAL_INTEGRATIONS OBELISKNET_LOCAL_LLM_API_KEY OBELISKNET_LOCAL_LLM_DEFAULT_MODEL
+export OBELISKNET_LOCAL_SQL_LISTEN="127.0.0.1:$SQL_PORT" OBELISKNET_LOCAL_SQL_DB="$SQL_DIR/app.sqlite"
+export OBELISKNET_LOCAL_LLM_LISTEN="127.0.0.1:$LLM_PORT"
 # The LLM is the only paid service, so always point it at the local mock.
-export OBELISKNET_LLM_BASE_URL="http://127.0.0.1:$MOCK_OPENAI_PORT/v1"
-export OBELISKNET_LLM_API_RULES='[{"api":"openai_responses","pattern":"^mock-model$"},{"api":"openai_chat","pattern":".*"}]'
+export OBELISKNET_LOCAL_LLM_BASE_URL="http://127.0.0.1:$MOCK_OPENAI_PORT/v1"
+export OBELISKNET_LOCAL_LLM_API_RULES='[{"api":"openai_responses","pattern":"^mock-model$"},{"api":"openai_chat","pattern":".*"}]'
 # Set by with-integrations.sh too; `server verify` needs them first.
-export DATABASE_URL="http://$OBELISKNET_SQL_LISTEN"
-export LLM_BASE_URL="http://$OBELISKNET_LLM_LISTEN/v1"
+export DATABASE_URL="http://$OBELISKNET_LOCAL_SQL_LISTEN"
+export LLM_BASE_URL="http://$OBELISKNET_LOCAL_LLM_LISTEN/v1"
 
 cleanup() {
     if [[ -n "$PID" ]]; then
@@ -87,7 +87,7 @@ python3 ./scripts/mock-openai-server.py "$MOCK_OPENAI_PORT" &
 MOCK_OPENAI_PID=$!
 
 SECONDS=0
-until curl -sf -X POST "$OBELISKNET_LLM_BASE_URL/chat/completions" -d '{}' >/dev/null; do
+until curl -sf -X POST "$OBELISKNET_LOCAL_LLM_BASE_URL/chat/completions" -d '{}' >/dev/null; do
     if [[ $SECONDS -ge 5 ]]; then
         echo "Mock OpenAI server failed to start"
         exit 1

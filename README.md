@@ -140,8 +140,8 @@ the database from a local file on `http://127.0.0.1:9198`, applying the migratio
 integration on `http://127.0.0.1:9190/v1` in front of the endpoint you name:
 ```sh
 export GITHUB_TOKEN_STARGAZERS="..."  # see the GitHub activity README
-export OBELISKNET_LLM_BASE_URL="https://api.openai.com/v1"  # including the version path, as OpenAI SDKs expect
-export OBELISKNET_LLM_API_KEY="..."   # OpenAI API key
+export OBELISKNET_LOCAL_LLM_BASE_URL="https://api.openai.com/v1"  # including the version path, as OpenAI SDKs expect
+export OBELISKNET_LOCAL_LLM_API_KEY="..."   # OpenAI API key
 ```
 Optionally set `GITHUB_API_BASE_URL` (default `https://api.github.com`). Both base URLs may include
 a path; the outbound HTTP rules allow only `<base>/chat/completions`, `<base>/responses`,

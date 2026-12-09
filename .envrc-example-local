@@ -1,13 +1,13 @@
 use flake .
 
 # `just serve` runs `obelisknet-local serve`: the app's database on http://127.0.0.1:9198 and the
-# LLM integration on http://127.0.0.1:9190/v1, in front of OBELISKNET_LLM_BASE_URL.
+# LLM integration on http://127.0.0.1:9190/v1, in front of OBELISKNET_LOCAL_LLM_BASE_URL.
 
 export GITHUB_WEBHOOK_SECRET="..."
 # In the cloud, the integrations authenticate GitHub and LLM requests instead.
 export GITHUB_TOKEN_STARGAZERS="..."
-export OBELISKNET_LLM_BASE_URL="https://api.openai.com/v1" # any endpoint with a supported API, including its version path
-export OBELISKNET_LLM_API_KEY="..."
+export OBELISKNET_LOCAL_LLM_BASE_URL="https://api.openai.com/v1" # any endpoint with a supported API, including its version path
+export OBELISKNET_LOCAL_LLM_API_KEY="..."
 
 # `just test-e2e` uses the real GitHub, `obelisknet-local serve` and a mocked LLM.
 export TEST_GITHUB_LOGIN="..."
