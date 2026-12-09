@@ -1,9 +1,10 @@
-# Turso Activity (Rust)
+# Database Activity (Rust)
 
-Rust implementation of the [Turso activities](../../../src/activity/db/README.md), which describe the
-prerequisites, migrations and LLM settings. The migrations are embedded and applied by
-[refinery](https://github.com/rust-db/refinery) through `stargazers:db/migration.migrate`,
-which `rust/deployment.toml` runs once per deployment with an `@once` cron.
+Rust implementation of the [database activities](../../../src/activity/db/README.md), which describe the
+prerequisites, migrations and LLM settings. The SQL service applies the migrations;
+`stargazers:db/migration.migrate`, which `rust/deployment.toml` runs once per deployment with an
+`@once` cron, checks with [refinery](https://github.com/rust-db/refinery) that the embedded copies
+match and are all applied.
 
 ## Running the activity
 Build the Rust components and run Obelisk with `rust/deployment.toml`, from the `rust` directory:
@@ -28,8 +29,8 @@ cargo nextest run
 Each integration test expects to be the sole writer to the database.
 
 ```sh
-export TEST_DATABASE_URL="https://[databaseName]-[organizationSlug].turso.io"
-export TEST_TURSO_TOKEN="..." # Turso Cloud only
+export TEST_DATABASE_URL="..." # a Hrana server such as `obelisknet-local sql`
 cargo nextest run --test-threads=1 -- --ignored
 ```
-`just test-integration` runs all integration tests against a local sqld and mocks instead.
+`just test-integration` runs all integration tests against a fresh database served by
+`obelisknet-local sql` and mocks instead.

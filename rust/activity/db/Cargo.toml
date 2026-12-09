@@ -1,6 +1,6 @@
 [package]
-name = "activity-db-turso"
-description = "Activity that implements the db interface using Turso."
+name = "activity-db-hrana"
+description = "Activity that implements the db interface over Hrana."
 
 authors.workspace = true
 edition.workspace = true

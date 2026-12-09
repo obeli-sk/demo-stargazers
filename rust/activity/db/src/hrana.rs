@@ -4,12 +4,12 @@ use response::{PipelineResponse, QueryResult, Response, ResponseResult};
 use serde::{Deserialize, Serialize};
 use wstd::http::{Body, Client, Method, Request, StatusCode};
 
-use crate::{ENV_DATABASE_URL, ENV_TURSO_TOKEN};
+use crate::ENV_DATABASE_URL;
 
 pub mod request {
     use serde::Serialize;
 
-    use super::TursoValue;
+    use super::HranaValue;
     #[derive(Serialize)]
     pub struct PipelineRequest {
         pub requests: Vec<PipelineAction>,
@@ -59,7 +59,7 @@ pub mod request {
         pub fn arg(mut self, name: &'static str, value: impl Into<String>) -> Self {
             self.named_args.push(NamedArg {
                 name,
-                value: TursoValue::Text {
+                value: HranaValue::Text {
                     value: value.into(),
                 },
             });
@@ -70,14 +70,14 @@ pub mod request {
     #[derive(Debug, Serialize, PartialEq)]
     pub struct NamedArg {
         pub name: &'static str,
-        pub value: TursoValue,
+        pub value: HranaValue,
     }
 }
 
 #[derive(Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "type", rename_all = "lowercase")]
 #[non_exhaustive]
-pub enum TursoValue {
+pub enum HranaValue {
     Text { value: String }, // TODO: Cow
     Integer { value: String },
     Null,
@@ -86,7 +86,7 @@ pub enum TursoValue {
 pub mod response {
     use serde::Deserialize;
 
-    use super::TursoValue;
+    use super::HranaValue;
 
     #[derive(Debug, Deserialize)]
     pub struct PipelineResponse {
@@ -136,13 +136,13 @@ pub mod response {
     }
 
     #[derive(Debug, Deserialize)]
-    pub struct QueryRow(pub Vec<TursoValue>);
+    pub struct QueryRow(pub Vec<HranaValue>);
 
-    /// Extracts the first [`TursoValue`] from the first row.
-    pub fn first_value(query_result: QueryResult) -> Result<TursoValue, String> {
+    /// Extracts the first [`HranaValue`] from the first row.
+    pub fn first_value(query_result: QueryResult) -> Result<HranaValue, String> {
         let first_row = match query_result.rows.into_iter().next() {
             Some(row) => row,
-            None => return Ok(TursoValue::Null), // rows: [] is a valid response when the select returns null.
+            None => return Ok(HranaValue::Null), // rows: [] is a valid response when the select returns null.
         };
         let first_cell = match first_row.0.into_iter().next() {
             Some(cell) => cell,
@@ -225,31 +225,24 @@ fn transaction_results(
     Ok(statement_results)
 }
 
-pub struct TursoClient {
+pub struct HranaClient {
     url: String,
-    /// Only Turso Cloud needs it; the cloud's own database and local servers do not.
-    token: Option<String>,
 }
 
-impl TursoClient {
+impl HranaClient {
     pub fn new() -> Result<Self, anyhow::Error> {
-        let token = std::env::var(ENV_TURSO_TOKEN).ok();
         let database_url = std::env::var(ENV_DATABASE_URL).with_context(|| {
             format!("{ENV_DATABASE_URL} must be set as an environment variable")
         })?;
         let url = format!("{database_url}/v2/pipeline");
-        Ok(Self { url, token })
+        Ok(Self { url })
     }
 
     fn post(&self) -> wstd::http::request::Builder {
-        let builder = Request::builder()
+        Request::builder()
             .header("Content-Type", "application/json")
             .method(Method::POST)
-            .uri(&self.url);
-        match &self.token {
-            Some(token) => builder.header("Authorization", format!("Bearer {token}")),
-            None => builder,
-        }
+            .uri(&self.url)
     }
 
     /// Runs the statements atomically in one stateless request and returns each statement's result.
@@ -284,12 +277,12 @@ impl TursoClient {
                 );
             }
             let resp: PipelineResponse = serde_json::from_slice(body)
-                .context("cannot deserialize the Turso pipeline response")?;
+                .context("cannot deserialize the Hrana pipeline response")?;
             transaction_results(resp, statement_count)
         }
         .await;
         if let Err(err) = &result {
-            eprintln!("Turso request failed: {err:#}");
+            eprintln!("Hrana request failed: {err:#}");
         }
         result
     }
@@ -383,6 +376,6 @@ mod tests {
     #[test]
     fn first_value_of_empty_rows_should_mean_null() {
         let result: QueryResult = serde_json::from_str(EMPTY_RESULT).unwrap();
-        assert_eq!(TursoValue::Null, response::first_value(result).unwrap());
+        assert_eq!(HranaValue::Null, response::first_value(result).unwrap());
     }
 }

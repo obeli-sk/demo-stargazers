@@ -50,7 +50,6 @@
             openssl
             curlMinimal
             python3
-            sqld
           ];
           withObelisk = commonDeps ++ [ obelisk.packages.${system}.default ]
             # obelisknet-local builds for x86_64 and aarch64 Linux and aarch64 macOS.

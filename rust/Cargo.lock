@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "activity-db-turso"
+name = "activity-db-hrana"
 version = "0.1.0"
 dependencies = [
  "anyhow",
