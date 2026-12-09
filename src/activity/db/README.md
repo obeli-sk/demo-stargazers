@@ -10,7 +10,7 @@ the signatures are declared in [deployment.toml](../../../deployment.toml).
 `just serve` runs `obelisknet-local sql`, which serves a file on `http://127.0.0.1:9198`.
 
 ## Schema migrations
-The [migrations](./migrations/) use the format of [refinery](https://github.com/rust-db/refinery)
+The [migrations](../../../migrations/) use the format of [refinery](https://github.com/rust-db/refinery)
 and are declared in `app.toml` (`migrations = { dir = "..." }`). The cloud applies them before the
 app starts and `obelisknet-local sql` when it starts or a migration changes. Both the JavaScript and
 the [Rust implementation](../../../rust/activity/db/) rely on that and carry no migrations of their own.
