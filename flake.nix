@@ -53,7 +53,7 @@
             sqld
           ];
           withObelisk = commonDeps ++ [ obelisk.packages.${system}.default ]
-            # Lightpanda, and so obelisknet-local, is built for x86_64 Linux only.
+            # obelisknet-local builds for x86_64 and aarch64 Linux and aarch64 macOS.
             ++ pkgs.lib.optional (obelisknet-local.packages ? ${system})
               obelisknet-local.packages.${system}.default;
         in
