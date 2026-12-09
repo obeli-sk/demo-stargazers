@@ -1,4 +1,4 @@
 /.direnv
 /.envrc
-target
+target/
 node_modules/

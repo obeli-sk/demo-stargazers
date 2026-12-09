@@ -1,4 +1,3 @@
 /.direnv
-/target
-/rust/target
+target/
 node_modules/
