@@ -1,5 +1,5 @@
 // JavaScript implementation of stargazers:db/user.update-user-description
-import { transaction, NEXT_UPDATED_AT } from './turso.js';
+import { transaction, NEXT_UPDATED_AT } from './hrana.js';
 
 export default async function update_user_description(username, description) {
     const now = new Date().toISOString();

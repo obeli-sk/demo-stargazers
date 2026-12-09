@@ -48,7 +48,7 @@ Don't forget to set up the shared secret.
 
 When the GitHub configuration is saved and Obelisk is up and running try starring the configured repository.
 Check the [Web UI](http://127.0.0.1:8080) for execution details.
-Your GitHub user should appear in the Turso database, together with a generated description.
+Your GitHub user should appear in the database, together with a generated description.
 
 ## Manual end-to-end testing
 Disable the request verification using `GITHUB_WEBHOOK_INSECURE` as mentioned above.

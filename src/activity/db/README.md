@@ -1,18 +1,13 @@
 # Database activities
 
 Persist stargazers and the LLM settings in a SQL database over the
-[libSQL Remote Protocol](https://docs.turso.tech/sdk/http/reference), one file per exported function;
+[Hrana HTTP protocol](https://github.com/tursodatabase/libsql/blob/main/docs/HTTP_V2_SPEC.md), one
+file per exported function;
 the signatures are declared in [deployment.toml](../../../deployment.toml).
 
 ## Prerequisites
 `DATABASE_URL` points at the database. In the cloud it is the app's `sql` integration. Locally
-`just serve` runs `obelisknet-local sql`, which serves a file on `http://127.0.0.1:9198`. A Turso
-Cloud database instead also needs a token with read and write permission:
-```sh
-export LOCAL_SQL=false
-export DATABASE_URL="https://[databaseName]-[organizationSlug].turso.io"
-export TURSO_TOKEN="..."
-```
+`just serve` runs `obelisknet-local sql`, which serves a file on `http://127.0.0.1:9198`.
 
 ## Schema migrations
 The [migrations](./migrations/) use the format of [refinery](https://github.com/rust-db/refinery)

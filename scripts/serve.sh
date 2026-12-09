@@ -2,7 +2,7 @@
 # Usage: serve.sh APP_TOML DEPLOYMENT_TOML [SQL_APP_TOML]
 # Runs Obelisk with the app's database served by `obelisknet-local sql`, which keeps it in the
 # file that `obelisk cloud app db pull --sql` restores to. SQL_APP_TOML holds the migrations and
-# defaults to APP_TOML. With LOCAL_SQL=false, DATABASE_URL names another libSQL server instead.
+# defaults to APP_TOML. With LOCAL_SQL=false, DATABASE_URL names another Hrana server instead.
 set -euo pipefail
 APP_TOML=$1
 DEPLOYMENT_TOML=$2

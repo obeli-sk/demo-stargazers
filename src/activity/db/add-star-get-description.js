@@ -1,5 +1,5 @@
 // JavaScript implementation of stargazers:db/user.add-star-get-description
-import { transaction, firstValue, optionalText, NEXT_UPDATED_AT } from './turso.js';
+import { transaction, firstValue, optionalText, NEXT_UPDATED_AT } from './hrana.js';
 
 export default async function add_star_get_description(login, repo) {
     const [star, user] = await transaction(
