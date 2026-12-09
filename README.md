@@ -169,6 +169,8 @@ Obelisk <version> is ready
 ```
 
 `--dev` prints the API startup token; clients such as the CLI send it via `OBELISK_API_TOKEN`.
+Unless `LOCAL_SQL=false`, the database can be browsed and edited in the Studio at
+http://127.0.0.1:9198/studio/.
 The workflow can be started using the Web UI.
 The webhook endpoint can be triggered using `curl` or by setting up the webhook
 in a GitHub repo. See the [webhook README](./src/webhook/README.md) for details
