@@ -9,7 +9,6 @@ use generated::stargazers::{
     github,
     github_obelisk_ext::account::{account_info_await_next, account_info_submit},
     llm::llm,
-    workflow_obelisk_ext::workflow as imported_workflow_ext,
 };
 
 mod generated {
@@ -65,54 +64,6 @@ impl Guest for Component {
 
     fn star_removed(login: String, repo: String) -> Result<(), String> {
         db::user::remove_star(&login, &repo)
-    }
-
-    fn backfill(repo: String) -> Result<(), String> {
-        let page_size = 5;
-        let mut cursor = None;
-        while let Some(resp) =
-            github::account::list_stargazers(&repo, page_size, cursor.as_deref())?
-        {
-            let got_whole_page = resp.logins.len() == usize::from(page_size);
-            for login in resp.logins {
-                // This is a direct function call, and will not be intercepted by Obelisk.
-                Self::star_added(login, repo.clone())?;
-                // To submit a child workflow instead, use:
-                // stargazers::workflow::workflow::star_added(&login, &repo)?;
-            }
-            if !got_whole_page {
-                break;
-            }
-            cursor = Some(resp.cursor);
-        }
-        Ok(())
-    }
-
-    fn backfill_parallel(repo: String) -> Result<(), String> {
-        let page_size = 5;
-        let mut cursor = None;
-        while let Some(resp) =
-            github::account::list_stargazers(&repo, page_size, cursor.as_deref())?
-        // direct call to an activity
-        {
-            let mut join_set_batch = Vec::new();
-            for login in &resp.logins {
-                let join_set = workflow_support::join_set_create_named(login)
-                    .expect("github login does not contain illegal characters");
-                // `-submit`-ting child executions without `-await`-ing results
-                imported_workflow_ext::star_added_parallel_submit(&join_set, login, &repo)
-                    .map_err(|err| format!("{err:?}"))?;
-                join_set_batch.push(join_set);
-            }
-            if resp.logins.len() < usize::from(page_size) {
-                // last batch gets closed here.
-                break;
-            }
-            cursor = Some(resp.cursor);
-            // `join_set_batch` is automatically closed here, as it is removed from the scope.
-            // Parent workflow will block until all child workflows finish.
-        }
-        Ok(())
     }
 }
 

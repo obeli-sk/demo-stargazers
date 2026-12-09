@@ -28,7 +28,6 @@ export TEST_DATABASE_URL="http://127.0.0.1:$SQL_PORT"
 export TEST_GITHUB_TOKEN_STARGAZERS="mock-token-for-testing"
 export TEST_GITHUB_API_BASE_URL="http://127.0.0.1:$MOCK_GITHUB_PORT"
 export TEST_GITHUB_LOGIN="test-stargazer"
-export TEST_GITHUB_REPO="someghaccount/someghrepo"
 
 python3 "$ROOT/scripts/mock-openai-server.py" "$MOCK_OPENAI_PORT" &
 MOCK_OPENAI_PID=$!

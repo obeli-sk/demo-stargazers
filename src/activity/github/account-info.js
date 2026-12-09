@@ -19,7 +19,7 @@ query UserInfoQuery($login: String!) {
           languages(orderBy: {direction: DESC, field: SIZE}, first: 3) {
             nodes { name }
           }
-          stargazers { totalCount }
+          stargazerCount
         }
       }
     }
@@ -29,5 +29,12 @@ query UserInfoQuery($login: String!) {
 export default async function account_info(login) {
     const resp = await query(QUERY_ACCOUNT_INFO, { login });
     if (!resp.data) throw `data part is missing, errors: ${JSON.stringify(resp.errors)}`;
+    // backcompat: 0.1.0 account-info returns counts under stargazers.totalCount.
+    for (const repo of resp.data.user?.topRepositories?.nodes ?? []) {
+        if (repo?.stargazerCount !== undefined) {
+            repo.stargazers = { totalCount: repo.stargazerCount };
+            delete repo.stargazerCount;
+        }
+    }
     return JSON.stringify(resp.data);
 }

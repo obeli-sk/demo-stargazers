@@ -5,7 +5,6 @@ the signatures are declared in [deployment.toml](../../deployment.toml):
 
 * `star-added`, `star-removed`: started by the [webhook](../webhook/) on a Star event.
 * `star-added-parallel`: like `star-added`, fetching the account info and the LLM settings concurrently.
-* `backfill`, `backfill-parallel`: walk all stargazers of a repository and run `star-added` for each.
 
 [llm-settings.js](./llm-settings.js) calls `list-models` and uses the first model over its first
 supported API (`openai_chat`, `openai_responses`, `anthropic_messages`), falling back to `openai_chat`. The choice is logged, so it is visible in the
@@ -20,5 +19,4 @@ In another terminal:
 ```sh
 export OBELISK_API_TOKEN="..." # API startup token printed by `server run --dev`
 obelisk execution submit --follow stargazers:workflow/workflow.star-added-parallel '["tomasol","obeli-sk/obelisk"]'
-obelisk execution submit --follow stargazers:workflow/workflow.backfill-parallel '["obeli-sk/obelisk"]'
 ```

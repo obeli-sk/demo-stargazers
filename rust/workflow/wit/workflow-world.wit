@@ -3,9 +3,6 @@ package stargazers:workflow-impl;
 world any {
     include stargazers:workflow/exports;
 
-    // Import the implemented interface for `backfill`
-    import stargazers:workflow/workflow;
-    import stargazers:workflow-obelisk-ext/workflow;
     // activities
     import stargazers:github/account;
     import stargazers:github-obelisk-ext/account;

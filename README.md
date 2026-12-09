@@ -45,7 +45,7 @@ the components and their signatures. The same app is also implemented in Rust, s
 ## Deploying to Obelisk Cloud
 
 Requires [Obelisk](https://github.com/obeli-sk/obelisk) and [just](https://github.com/casey/just). With [Nix](https://nixos.org/) and
-[direnv](https://github.com/direnv/direnv), `cp .envrc-cloud-example .envrc` provides all of them
+[direnv](https://github.com/direnv/direnv), `cp .envrc-example-cloud .envrc` provides all of them
 and keeps the variables below.
 
 ### 1. Clone and log in
@@ -128,7 +128,7 @@ gh api --paginate "repos/$OWNER/$REPO/hooks" --jq '.[] | {id, url: .config.url, 
 ## Running locally
 
 ### Environment
-With Nix and direnv, `cp .envrc-local-example .envrc`, fill in the values and `direnv allow`.
+With Nix and direnv, `cp .envrc-example-local .envrc`, fill in the values and `direnv allow`.
 Otherwise install the tools listed in the [Nix flake](./flake.nix); optionally
 [Cloudflared](https://github.com/cloudflare/cloudflared) for exposing the webhook endpoint.
 The exact versions used for development and testing are in [dev-deps.txt](./dev-deps.txt).
@@ -168,7 +168,7 @@ Obelisk <version> is ready
 
 `--dev` prints the API startup token; clients such as the CLI send it via `OBELISK_API_TOKEN`.
 Unless `LOCAL_SQL=false`, the database can be browsed and edited in the Studio at
-http://127.0.0.1:9198/studio/.
+http://127.0.0.1:9198/studio/ .
 The workflow can be started using the Web UI.
 The webhook endpoint can be triggered using `curl` or by setting up the webhook
 in a GitHub repo. See the [webhook README](./src/webhook/README.md) for details
