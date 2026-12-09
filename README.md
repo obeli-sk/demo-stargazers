@@ -134,12 +134,12 @@ Otherwise install the tools listed in the [Nix flake](./flake.nix); optionally
 The exact versions used for development and testing are in [dev-deps.txt](./dev-deps.txt).
 
 Besides the webhook secret from the cloud setup, local runs need a database and the keys that the
-cloud integrations otherwise provide. `obelisknet-local sql` from
-[obelisknet-local](https://github.com/obeli-sk/obelisknet-local) serves the database from a local
-file and applies the migrations; any libSQL server works, including Turso Cloud with `TURSO_TOKEN`:
+cloud integrations otherwise provide. `just serve` runs `obelisknet-local sql` from
+[obelisknet-local](https://github.com/obeli-sk/obelisknet-local), in the Nix dev shell, which serves
+the database from a local file on `http://127.0.0.1:9198` and applies the migrations. Any other
+libSQL server works too, including Turso Cloud with `TURSO_TOKEN`:
 ```sh
-obelisknet-local sql --app app.toml   # in another terminal
-export DATABASE_URL="http://127.0.0.1:9198"
+# export LOCAL_SQL=false DATABASE_URL="https://[yourdb].turso.io" TURSO_TOKEN="..."
 export GITHUB_TOKEN_STARGAZERS="..."  # see the GitHub activity README
 export LLM_BASE_URL="https://api.openai.com/v1"  # including the version path, as OpenAI SDKs expect
 export LLM_API_KEY="..."              # OpenAI API key

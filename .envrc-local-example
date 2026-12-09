@@ -1,11 +1,11 @@
 use flake .
-watch_file ./rust/rust-toolchain.toml ./flake.nix
 
-# `obelisknet-local sql` serves the app's database and applies its migrations.
-export DATABASE_URL="http://127.0.0.1:9198"
+# `just serve` runs `obelisknet-local sql` for the app's database on http://127.0.0.1:9198.
 # Or a Turso Cloud database, which also needs a token:
+# export LOCAL_SQL=false
 # export DATABASE_URL="https://[yourdb].turso.io"
 # export TURSO_TOKEN="..."
+
 export GITHUB_WEBHOOK_SECRET="..."
 # In the cloud, the integrations authenticate GitHub and LLM requests instead.
 export GITHUB_TOKEN_STARGAZERS="..."
