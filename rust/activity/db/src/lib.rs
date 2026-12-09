@@ -1,10 +1,7 @@
 mod hrana;
-mod migrate;
-mod split;
 
 use generated::export;
 use generated::exports::stargazers::db::llm::Guest as LlmGuest;
-use generated::exports::stargazers::db::migration::Guest as MigrationGuest;
 use generated::exports::stargazers::db::user::Guest as UserGuest;
 use generated::exports::stargazers::db::user::{Ordering, Stargazer};
 use hrana::request::Stmt;
@@ -31,12 +28,6 @@ export!(Component with_types_in generated);
 fn transaction(statements: Vec<Stmt>) -> Result<Vec<QueryResult>, String> {
     block_on(async move { HranaClient::new()?.transaction(statements).await })
         .map_err(|err| err.to_string())
-}
-
-impl MigrationGuest for Component {
-    fn migrate(latest_version: u32) -> Result<Vec<u32>, String> {
-        block_on(migrate::migrate(latest_version)).map_err(|err| format!("{err:#}"))
-    }
 }
 
 impl LlmGuest for Component {
@@ -475,10 +466,8 @@ mod tests {
         use crate::{
             Component, ENV_DATABASE_URL,
             generated::exports::stargazers::db::llm::Guest as _,
-            generated::exports::stargazers::db::migration::Guest as _,
             generated::exports::stargazers::db::user::{Guest as _, Ordering, Stargazer},
             hrana::{HranaClient, HranaValue, request::Stmt, response::QueryResult},
-            migrate::latest_version,
         };
 
         fn set_up() {
@@ -486,22 +475,6 @@ mod tests {
                 panic!("TEST_{ENV_DATABASE_URL} must be set as an environment variable")
             });
             unsafe { std::env::set_var(ENV_DATABASE_URL, test_url) };
-            Component::migrate(latest_version().unwrap()).unwrap();
-        }
-
-        #[test]
-        #[ignore]
-        fn migrate_should_skip_applied_migrations() {
-            set_up();
-            assert_eq!(Ok(vec![]), Component::migrate(latest_version().unwrap()));
-        }
-
-        #[test]
-        #[ignore]
-        fn migrate_should_reject_an_unknown_latest_version() {
-            set_up();
-            let err = Component::migrate(latest_version().unwrap() + 1).unwrap_err();
-            assert!(err.contains("latest migration"), "{err}");
         }
 
         async fn delete_from(table: &str) {
