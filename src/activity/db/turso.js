@@ -1,13 +1,13 @@
-// Shared Turso (libSQL Hrana over HTTP) client for the Turso activities.
+// Shared libSQL Hrana over HTTP client for the database activities, at DATABASE_URL.
 
 // Runs the statements atomically in one stateless request and returns each statement's result.
 // Several statements run in an immediate transaction, each one only if the previous succeeded.
 // Each statement is `[sql, namedArgs]`; string args are sent as text.
 export async function transaction(...statements) {
+    // Only Turso Cloud needs the token; the cloud's own database and local servers do not.
     const token = process.env.TURSO_TOKEN;
-    if (!token) throw 'TURSO_TOKEN must be set as an environment variable';
-    const location = process.env.TURSO_LOCATION;
-    if (!location) throw 'TURSO_LOCATION must be set as an environment variable';
+    const location = process.env.DATABASE_URL;
+    if (!location) throw 'DATABASE_URL must be set as an environment variable';
     const ok = (step) => ({ type: 'ok', step });
     const explicit = statements.length > 1;
     const steps = explicit ? [{ stmt: { sql: 'BEGIN IMMEDIATE' } }] : [];
@@ -29,7 +29,11 @@ export async function transaction(...statements) {
     // Turso rejects chunked request bodies.
     const response = await fetch(`${location}/v2/pipeline`, {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json', 'Content-Length': String(new TextEncoder().encode(body).length) },
+        headers: {
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+            'Content-Type': 'application/json',
+            'Content-Length': String(new TextEncoder().encode(body).length),
+        },
         body,
     });
     const text = await response.text();

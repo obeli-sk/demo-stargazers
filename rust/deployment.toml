@@ -34,13 +34,13 @@ replace_in = ["headers"]
 [[activity_wasm]]
 name = "activity_db_turso"
 location = "target/wasm32-wasip2/release/activity_db_turso.wasm"
-env_vars = ["TURSO_LOCATION"]
+env_vars = ["DATABASE_URL"]
 exec.lock_expiry.seconds = 5
 [[activity_wasm.allowed_host]]
-url_prefix = "${TURSO_LOCATION}"
+url_prefix = "${DATABASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/v2/pipeline$"
-secrets = ["TURSO_TOKEN"]
+secrets = [{ name = "TURSO_TOKEN", optional = true }]
 replace_in = ["headers"]
 
 [[workflow_wasm]]

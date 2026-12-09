@@ -1,19 +1,16 @@
-# JavaScript components are loaded by Obelisk directly, without a build step.
+# JavaScript components are loaded by Obelisk directly, without a build step. Also serves the
+# database with `obelisknet-local sql` unless LOCAL_SQL=false.
 serve:
-	obelisk server run --dev --app-config ./app.toml --deployment ./deployment.toml
-
-# Applies pending migrations to the database at TURSO_LOCATION.
-migrate:
-	node src/activity/db/migrate/migrate.mjs
+	./scripts/serve.sh ./app.toml ./deployment.toml
 
 # app.toml allowed_host rules need real URLs even with --allow-unavailable-runtime-config;
 # placeholders stand in for the ones that are not set.
 verify:
-	LLM_BASE_URL="${LLM_BASE_URL:-https://llm.invalid/v1}" TURSO_LOCATION="${TURSO_LOCATION:-https://db.invalid}" \
+	LLM_BASE_URL="${LLM_BASE_URL:-https://llm.invalid/v1}" DATABASE_URL="${DATABASE_URL:-https://db.invalid}" \
 	obelisk server verify --dev --allow-unavailable-runtime-config --app-config ./app.toml --deployment ./deployment.toml
 
 test-unit:
-	node --test src/activity/db/migrate/test/*.test.mjs src/activity/llm/test/*.test.mjs
+	node --test src/activity/llm/test/*.test.mjs
 
 test-e2e:
 	./scripts/test-e2e.sh ./deployment.toml

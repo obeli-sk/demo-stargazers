@@ -79,13 +79,13 @@ params = [
   { name = "repo", type = "string" },
 ]
 return_type = "result<option<string>, string>"
-env_vars = ["TURSO_LOCATION"]
+env_vars = ["DATABASE_URL"]
 exec.lock_expiry.seconds = 5
 [[activity_js.allowed_host]]
-url_prefix = "${TURSO_LOCATION}"
+url_prefix = "${DATABASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/v2/pipeline$"
-secrets = ["TURSO_TOKEN"]
+secrets = [{ name = "TURSO_TOKEN", optional = true }]
 replace_in = ["headers"]
 
 [[activity_js]]
@@ -97,13 +97,13 @@ params = [
   { name = "repo", type = "string" },
 ]
 return_type = "result<_, string>"
-env_vars = ["TURSO_LOCATION"]
+env_vars = ["DATABASE_URL"]
 exec.lock_expiry.seconds = 5
 [[activity_js.allowed_host]]
-url_prefix = "${TURSO_LOCATION}"
+url_prefix = "${DATABASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/v2/pipeline$"
-secrets = ["TURSO_TOKEN"]
+secrets = [{ name = "TURSO_TOKEN", optional = true }]
 replace_in = ["headers"]
 
 [[activity_js]]
@@ -115,13 +115,13 @@ params = [
   { name = "description", type = "string" },
 ]
 return_type = "result<_, string>"
-env_vars = ["TURSO_LOCATION"]
+env_vars = ["DATABASE_URL"]
 exec.lock_expiry.seconds = 5
 [[activity_js.allowed_host]]
-url_prefix = "${TURSO_LOCATION}"
+url_prefix = "${DATABASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/v2/pipeline$"
-secrets = ["TURSO_TOKEN"]
+secrets = [{ name = "TURSO_TOKEN", optional = true }]
 replace_in = ["headers"]
 
 [[activity_js]]
@@ -134,13 +134,13 @@ params = [
   { name = "ordering", type = "enum { ascending, descending }" },
 ]
 return_type = "result<list<record { login: string, repo: string, description: option<string> }>, string>"
-env_vars = ["TURSO_LOCATION"]
+env_vars = ["DATABASE_URL"]
 exec.lock_expiry.seconds = 5
 [[activity_js.allowed_host]]
-url_prefix = "${TURSO_LOCATION}"
+url_prefix = "${DATABASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/v2/pipeline$"
-secrets = ["TURSO_TOKEN"]
+secrets = [{ name = "TURSO_TOKEN", optional = true }]
 replace_in = ["headers"]
 
 [[activity_js]]
@@ -149,13 +149,13 @@ location = "src/activity/db/get-settings-json.js"
 ffqn = "stargazers:db/llm.get-settings-json"
 params = []
 return_type = "result<string, string>"
-env_vars = ["TURSO_LOCATION"]
+env_vars = ["DATABASE_URL"]
 exec.lock_expiry.seconds = 5
 [[activity_js.allowed_host]]
-url_prefix = "${TURSO_LOCATION}"
+url_prefix = "${DATABASE_URL}"
 methods = ["POST"]
 url_regex_suffix = "/v2/pipeline$"
-secrets = ["TURSO_TOKEN"]
+secrets = [{ name = "TURSO_TOKEN", optional = true }]
 replace_in = ["headers"]
 
 [[workflow_js]]

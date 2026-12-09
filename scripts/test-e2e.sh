@@ -9,22 +9,22 @@
 # GitHub is exercised against the real service, so the following must be set
 # in the environment:
 #   GITHUB_TOKEN_STARGAZERS, TEST_GITHUB_LOGIN
-# The database is a fresh local libSQL server (sqld), the server behind Turso.
+# The database is a fresh file served by `obelisknet-local sql`, the cloud's SQL service, which
+# applies the migrations declared in app.toml. OBELISKNET_LOCAL overrides the binary.
 # The LLM is the only paid dependency, so it is always mocked. The workflow uses the mock's
 # first model over its first supported API, the Responses API.
 
 set -exo pipefail
 cd "$(dirname "$0")/.."
-source ./scripts/sqld.sh
 
 DEPLOYMENT_TOML="${1:-deployment.toml}"
 STAR_ACCOUNT="someghaccount"
 STAR_REPO="someghrepo"
 MOCK_OPENAI_PORT=18080
 MOCK_OPENAI_PID=""
-SQLD_PORT=18081
-SQLD_PID=""
-SQLD_DIR="$(mktemp -d)"
+SQL_PORT=18081
+SQL_PID=""
+SQL_DIR="$(mktemp -d)"
 PID=""
 APP_TOML="$(mktemp)"
 cp ./app.toml "$APP_TOML"
@@ -47,9 +47,7 @@ done
 # The LLM is the only paid service, so always point it at the local mock.
 export LLM_API_KEY="mock-api-key-for-testing"
 export LLM_BASE_URL="http://127.0.0.1:$MOCK_OPENAI_PORT/v1"
-# sqld runs without auth, any token is accepted.
-export TURSO_TOKEN="local"
-export TURSO_LOCATION="http://127.0.0.1:$SQLD_PORT"
+export DATABASE_URL="http://127.0.0.1:$SQL_PORT"
 
 cleanup() {
     if [[ -n "$PID" ]]; then
@@ -71,13 +69,13 @@ cleanup() {
     if [[ -n "$MOCK_OPENAI_PID" ]]; then
         kill "$MOCK_OPENAI_PID" 2>/dev/null || true
     fi
-    if [[ -n "$SQLD_PID" ]]; then
-        kill "$SQLD_PID" 2>/dev/null || true
-        wait "$SQLD_PID" 2>/dev/null || true
+    if [[ -n "$SQL_PID" ]]; then
+        kill "$SQL_PID" 2>/dev/null || true
+        wait "$SQL_PID" 2>/dev/null || true
     fi
 
     rm -f "$APP_TOML"
-    rm -rf "$SQLD_DIR" "$OBELISK_DIR"
+    rm -rf "$SQL_DIR" "$OBELISK_DIR"
 }
 
 trap cleanup EXIT
@@ -94,8 +92,17 @@ until curl -sf -X POST "$LLM_BASE_URL/chat/completions" -d '{}' >/dev/null; do
     sleep 0.5
 done
 
-start_sqld "$SQLD_PORT" "$SQLD_DIR"
-node src/activity/db/migrate/migrate.mjs
+"${OBELISKNET_LOCAL:-obelisknet-local}" sql --app ./app.toml --listen "127.0.0.1:$SQL_PORT" --db "$SQL_DIR/app.sqlite" &
+SQL_PID=$!
+SECONDS=0
+until curl -sf -X POST "$DATABASE_URL/v2/pipeline" -H 'Content-Type: application/json' \
+    -d '{"requests":[{"type":"execute","stmt":{"sql":"SELECT count(*) FROM users"}}]}' >/dev/null; do
+    if [[ $SECONDS -ge 10 ]]; then
+        echo "SQL service failed to start"
+        exit 1
+    fi
+    sleep 0.5
+done
 
 # The checked-in name is a placeholder that every user replaces.
 obelisk generate app-name --update-app-config "$APP_TOML" >/dev/null

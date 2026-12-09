@@ -9,15 +9,25 @@
       };
     };
     obelisk = {
-      url = "github:obeli-sk/obelisk/v0.43.0-rc.22";
+      url = "github:obeli-sk/obelisk/v0.43.0-rc.23";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         flake-utils.follows = "flake-utils";
         rust-overlay.follows = "rust-overlay";
       };
     };
+    # `obelisknet-local sql` serves the database in the e2e tests.
+    obelisknet-local = {
+      url = "github:obeli-sk/obelisknet-local";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-utils.follows = "flake-utils";
+        rust-overlay.follows = "rust-overlay";
+        obelisk.follows = "obelisk";
+      };
+    };
   };
-  outputs = { self, nixpkgs, flake-utils, rust-overlay, obelisk }:
+  outputs = { self, nixpkgs, flake-utils, rust-overlay, obelisk, obelisknet-local }:
     flake-utils.lib.eachDefaultSystem
       (system:
         let
@@ -42,7 +52,10 @@
             python3
             sqld
           ];
-          withObelisk = commonDeps ++ [ obelisk.packages.${system}.default ];
+          withObelisk = commonDeps ++ [ obelisk.packages.${system}.default ]
+            # obelisknet-local builds for x86_64 and aarch64 Linux and aarch64 macOS.
+            ++ pkgs.lib.optional (obelisknet-local.packages ? ${system})
+              obelisknet-local.packages.${system}.default;
         in
         {
           devShells.noObelisk = pkgs.mkShell {

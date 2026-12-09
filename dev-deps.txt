@@ -2,7 +2,7 @@ cargo-edit-upgrade 0.13.14
 cargo-nextest 0.9.151
 just 1.59.0
 node v24.22.3
-obelisk 0.43.0-rc.22 (14ff7dc)
+obelisk 0.43.0-rc.23 (b3491cb)
 rustc 1.100.0 (0ef1bc386 2026-11-09)
 sqld 0.24.33
 wasmtime 51.0.0

@@ -25,7 +25,7 @@ jobs:
   javascript:
     runs-on: ubuntu-24.04
     env:
-      TURSO_LOCATION: https://example.com
+      DATABASE_URL: https://example.com
     steps:
       - uses: actions/checkout@v7
         with:

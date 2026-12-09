@@ -47,17 +47,76 @@
         ]
       },
       "locked": {
-        "lastModified": 1796494904,
-        "narHash": "sha256-6h6Qq+u8i8mIvWr4DcWRUnYb0+Q6gyMs/tkIiKzIp1I=",
+        "lastModified": 1796817362,
+        "narHash": "sha256-rreLzOlYj4IRF25KcinEAA6rJ1FPcytqDR6FtUJURSQ=",
         "owner": "obeli-sk",
         "repo": "obelisk",
-        "rev": "14ff7dcc3dbd56606ccdb9a0507ff4ae91462443",
+        "rev": "b3491cbcd623b0488d5e2a9587d5cb180797b016",
         "type": "github"
       },
       "original": {
         "owner": "obeli-sk",
-        "ref": "v0.43.0-rc.22",
+        "ref": "v0.43.0-rc.23",
         "repo": "obelisk",
+        "type": "github"
+      }
+    },
+    "obelisknet-integrations": {
+      "inputs": {
+        "flake-utils": [
+          "obelisknet-local",
+          "flake-utils"
+        ],
+        "nixpkgs": [
+          "obelisknet-local",
+          "nixpkgs"
+        ],
+        "rust-overlay": [
+          "obelisknet-local",
+          "rust-overlay"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796812944,
+        "narHash": "sha256-6NqM69Z01xnMtiXAgCdzUy6UwdoOEVfiCk+FzsF7SPQ=",
+        "owner": "obeli-sk",
+        "repo": "obelisknet-integrations",
+        "rev": "29b495529954da6d685e8b1bbf4321d5e127439b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "obeli-sk",
+        "repo": "obelisknet-integrations",
+        "type": "github"
+      }
+    },
+    "obelisknet-local": {
+      "inputs": {
+        "flake-utils": [
+          "flake-utils"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "obelisk": [
+          "obelisk"
+        ],
+        "obelisknet-integrations": "obelisknet-integrations",
+        "rust-overlay": [
+          "rust-overlay"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796821740,
+        "narHash": "sha256-tlweQbYpyL3yIXl2Bx15YwZltXXIH2KyvREJwI+wI0Y=",
+        "owner": "obeli-sk",
+        "repo": "obelisknet-local",
+        "rev": "4c57c2e60ad2da18d4af29bc426ca51fd9cfa03f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "obeli-sk",
+        "repo": "obelisknet-local",
         "type": "github"
       }
     },
@@ -66,6 +125,7 @@
         "flake-utils": "flake-utils",
         "nixpkgs": "nixpkgs",
         "obelisk": "obelisk",
+        "obelisknet-local": "obelisknet-local",
         "rust-overlay": "rust-overlay"
       }
     },

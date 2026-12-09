@@ -121,11 +121,8 @@ mod tests {
     }
 
     #[test]
-    fn split_statements_should_match_the_shared_cases() {
-        let cases: Vec<Case> = serde_json::from_str(include_str!(
-            "../../../../src/activity/db/migrate/test/split-statements.json"
-        ))
-        .unwrap();
+    fn split_statements_should_match_the_cases() {
+        let cases: Vec<Case> = serde_json::from_str(include_str!("split-statements.json")).unwrap();
         for case in cases {
             let actual = split_statements(&case.sql);
             if case.error {

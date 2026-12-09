@@ -4,7 +4,7 @@ use response::{PipelineResponse, QueryResult, Response, ResponseResult};
 use serde::{Deserialize, Serialize};
 use wstd::http::{Body, Client, Method, Request, StatusCode};
 
-use crate::{ENV_TURSO_LOCATION, ENV_TURSO_TOKEN};
+use crate::{ENV_DATABASE_URL, ENV_TURSO_TOKEN};
 
 pub mod request {
     use serde::Serialize;
@@ -227,30 +227,29 @@ fn transaction_results(
 
 pub struct TursoClient {
     url: String,
-    token: String,
+    /// Only Turso Cloud needs it; the cloud's own database and local servers do not.
+    token: Option<String>,
 }
 
 impl TursoClient {
     pub fn new() -> Result<Self, anyhow::Error> {
-        let token = std::env::var(ENV_TURSO_TOKEN)
-            .with_context(|| format!("{ENV_TURSO_TOKEN} must be set as an environment variable"))?;
-        let turso_location = std::env::var(ENV_TURSO_LOCATION).with_context(|| {
-            format!("{ENV_TURSO_LOCATION} must be set as an environment variable")
+        let token = std::env::var(ENV_TURSO_TOKEN).ok();
+        let database_url = std::env::var(ENV_DATABASE_URL).with_context(|| {
+            format!("{ENV_DATABASE_URL} must be set as an environment variable")
         })?;
-        let url = format!("{turso_location}/v2/pipeline");
+        let url = format!("{database_url}/v2/pipeline");
         Ok(Self { url, token })
     }
 
-    fn bearer(&self) -> String {
-        format!("Bearer {}", self.token)
-    }
-
     fn post(&self) -> wstd::http::request::Builder {
-        Request::builder()
-            .header("Authorization", &self.bearer())
+        let builder = Request::builder()
             .header("Content-Type", "application/json")
             .method(Method::POST)
-            .uri(&self.url)
+            .uri(&self.url);
+        match &self.token {
+            Some(token) => builder.header("Authorization", format!("Bearer {token}")),
+            None => builder,
+        }
     }
 
     /// Runs the statements atomically in one stateless request and returns each statement's result.
