@@ -6,9 +6,10 @@ the signatures are declared in [deployment.toml](../../../deployment.toml).
 
 ## Prerequisites
 `DATABASE_URL` points at the database. In the cloud it is the app's `sql` integration. Locally
-`obelisknet-local sql --app app.toml` serves a file on `http://127.0.0.1:9198`; a Turso Cloud
-database also needs a token with read and write permission:
+`just serve` runs `obelisknet-local sql`, which serves a file on `http://127.0.0.1:9198`. A Turso
+Cloud database instead also needs a token with read and write permission:
 ```sh
+export LOCAL_SQL=false
 export DATABASE_URL="https://[databaseName]-[organizationSlug].turso.io"
 export TURSO_TOKEN="..."
 ```
