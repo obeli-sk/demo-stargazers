@@ -11,7 +11,7 @@ github = { type = "github", env = "GITHUB_API_BASE_URL" }
 [cloud.integrations.db]
 type = "sql"
 env = "DATABASE_URL"
-migrations = { dir = "src/activity/db/migrations" }
+migrations = { dir = "migrations" }
 
 [secrets]
 LLM_API_KEY = { optional = true }

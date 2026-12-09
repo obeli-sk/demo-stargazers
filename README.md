@@ -68,7 +68,7 @@ export GITHUB_WEBHOOK_SECRET="$(openssl rand -hex 20)"
 obelisk cloud app push --secret GITHUB_WEBHOOK_SECRET
 ```
 The app's database is the `sql` integration (`[cloud.integrations.db]` in `app.toml`): the cloud
-sets `DATABASE_URL` and applies the [migrations](./src/activity/db/migrations/) before the app
+sets `DATABASE_URL` and applies the [migrations](./migrations/) before the app
 starts, which create the schema and store a basic prompt for the LLM, see
 [LLM settings](./src/activity/db/README.md#llm-settings).
 LLM and GitHub requests go through the cloud integrations (`[cloud.integrations]` in `app.toml`),
