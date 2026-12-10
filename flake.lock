@@ -47,16 +47,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796817362,
-        "narHash": "sha256-rreLzOlYj4IRF25KcinEAA6rJ1FPcytqDR6FtUJURSQ=",
+        "lastModified": 1796851209,
+        "narHash": "sha256-plq4B4XznZ45lSay4Y3I+GzwINCL5GeEAcp8I0drDHo=",
         "owner": "obeli-sk",
         "repo": "obelisk",
-        "rev": "b3491cbcd623b0488d5e2a9587d5cb180797b016",
+        "rev": "73803201ce6f97b4c1b1ed3e1df74d2d6740a1ad",
         "type": "github"
       },
       "original": {
         "owner": "obeli-sk",
-        "ref": "v0.43.0-rc.23",
+        "ref": "v0.43.0-rc.24",
         "repo": "obelisk",
         "type": "github"
       }
@@ -107,11 +107,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796850386,
-        "narHash": "sha256-2doEfCqHKtfRtxtsA+yxyoo0j+gSrX1prO0cK2J+U7Q=",
+        "lastModified": 1796885616,
+        "narHash": "sha256-acWUVwT7EW6dCkk/ou45EAYc62dmkkwg3idgAy17/ug=",
         "owner": "obeli-sk",
         "repo": "obelisknet-local",
-        "rev": "7a8ab7c020a0a5812f0a6ff0637a599562ad04b8",
+        "rev": "014ee45ff9e33a529c3f5f7c2b29fdf27151bb63",
         "type": "github"
       },
       "original": {
