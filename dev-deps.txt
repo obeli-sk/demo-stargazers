@@ -1,9 +1,9 @@
 cargo-edit-upgrade 0.13.14
-cargo-nextest 0.9.151
-just 1.59.0
-node v24.22.3
-obelisk 0.43.0 (af85416)
-obelisknet-local 0.1.0 (bf718e4)
-rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo-nextest 0.9.152
+just 1.60.0
+node v26.15.1
+obelisk 0.44.0 (d1b6850)
+obelisknet-local 0.1.0 (8a3a3f8)
+rustc 1.101.0 (4fe83d837 2026-12-22)
 wasmtime 51.0.0
 ldd (GNU libc) 2.44

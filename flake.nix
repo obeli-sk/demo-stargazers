@@ -9,13 +9,16 @@
       };
     };
     obelisk = {
-      url = "github:obeli-sk/obelisk/v0.43.0";
+      url = "github:obeli-sk/obelisk/v0.44.0";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         flake-utils.follows = "flake-utils";
         rust-overlay.follows = "rust-overlay";
       };
     };
+    # The main nixpkgs revision cannot build wasmtime 51.0.1. Drop this once it includes
+    # https://github.com/NixOS/nixpkgs/commit/744b0b31bd4afadd8373940b5a469712d3648516
+    nixpkgs-wasmtime.url = "github:NixOS/nixpkgs/478c8314389ef60a6286b825d8ab363ab62f73bd";
     # `obelisknet-local serve` provides the database and the LLM integration locally and in tests.
     obelisknet-local = {
       url = "github:obeli-sk/obelisknet-local";
@@ -27,7 +30,7 @@
       };
     };
   };
-  outputs = { self, nixpkgs, flake-utils, rust-overlay, obelisk, obelisknet-local }:
+  outputs = { self, nixpkgs, flake-utils, rust-overlay, obelisk, obelisknet-local, nixpkgs-wasmtime }:
     flake-utils.lib.eachDefaultSystem
       (system:
         let
@@ -44,7 +47,7 @@
             jq
             nodejs
             rustToolchain
-            wasmtime.out
+            nixpkgs-wasmtime.legacyPackages.${system}.wasmtime.out
             yq-go
             # e2e tests
             openssl
